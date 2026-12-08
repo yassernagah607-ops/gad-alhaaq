@@ -573,4 +573,124 @@ drwDash=function(){
     return"<div class='card' style='background:#f0fdf4;border:1px solid #86efac'>🥇 #"+(i+1)+" "+s.n+"<br><small>فصل "+s.c+" (غياب: "+s.a+")</small></div>";
   }).join("")+"</div>";
 };
+(function(){
+  var hd=document.querySelector(".head");
+  if(hd&&!document.getElementById("liveBar")){
+    var bar=document.createElement("div");
+    bar.id="liveBar";
+    bar.className="np";
+    bar.style.cssText="background:#1e3a8a;color:#fff;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;font-weight:bold";
+    bar.innerHTML="<span id='lClk'></span><span id='lSlt'></span>";
+    hd.insertAdjacentElement("afterend",bar);
+  }
+  function tick(){
+    var now=new Date(),days=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],m=now.getHours()*60+now.getMinutes(),s="خارج أوقات الحصص";
+    if(m>=480&&m<525)s="الحصة الأولى (8:00 - 8:45)";
+    else if(m>=525&&m<570)s="الحصة الثانية (8:45 - 9:30)";
+    else if(m>=570&&m<615)s="الحصة الثالثة (9:30 - 10:15)";
+    else if(m>=615&&m<630)s="الفسحة المدرسية (10:15 - 10:30)";
+    else if(m>=630&&m<675)s="الحصة الرابعة (10:30 - 11:15)";
+    else if(m>=675&&m<720)s="الحصة الخامسة (11:15 - 12:00)";
+    else if(m>=720&&m<765)s="الحصة السادسة (12:00 - 12:45)";
+    else if(m>=765&&m<810)s="الحصة السابعة (12:45 - 1:30)";
+    if(document.getElementById("lClk"))lClk.textContent="📅 "+days[now.getDay()]+" "+now.toLocaleDateString("ar-EG")+" | 🕒 "+now.toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+    if(document.getElementById("lSlt"))lSlt.textContent="🔔 "+s;
+  }
+  setInterval(tick,15000);tick();
+})();
+
+function getSubBalance(tName){
+  var c=0;
+  Object.values(db.sub||{}).forEach(function(dayObj){
+    if(dayObj)Object.values(dayObj).forEach(function(v){if(v===tName)c++;});
+  });
+  return c;
+}
+
+var origDrwSub=drwSub;
+drwSub=function(){
+  var dt=subDate.value,day=subDay.value;
+  if(!db.sub[dt])db.sub[dt]={};
+  tChips.innerHTML=T.map(function(t){return"<span class='chip "+(absentSet.has(t)?"abs":"")+"' onclick='toggleAbs(\""+t+"\")'>"+t+"</span>"}).join("");
+  subHdr.textContent="جدول الاحتياطي العادل ليوم "+day+" الموافق "+dt+" (الترشيح للأقل في رصيد حصص الاحتياطي)";
+  var bal={};T.forEach(function(t){bal[t]=getSubBalance(t);});
+  var absArr=Array.from(absentSet);
+  if(!absArr.length){
+    tblSub.innerHTML="<tr><td>اختر معلمًا غائبًا من الأعلى لعرض الحصص الشاغرة والمرشحين تلقائيًا.</td></tr>";
+  }else{
+    var h="<tr><th>الحصة</th><th>الفصل</th><th>المادة</th><th>المعلم الغائب</th><th>المرشح للاحتياطي (متاح + أقل احتياطي)</th></tr>";
+    P.forEach(function(p){
+      var busy=new Set(absArr);
+      C.forEach(function(c){var it=db.s[c]&&db.s[c][day+"-"+p];if(it&&it.t)busy.add(it.t);});
+      var free=T.filter(function(t){return!busy.has(t)}).sort(function(a,b){return bal[a]-bal[b]});
+      var used=new Set();
+      C.forEach(function(c){
+        var it=db.s[c]&&db.s[c][day+"-"+p];
+        if(it&&absArr.includes(it.t)){
+          var k=p+"_"+c,pick=db.sub[dt][k];
+          if(!pick){pick=free.find(function(ft){return!used.has(ft)})||"";if(pick){used.add(pick);db.sub[dt][k]=pick;}}
+          var opts="<option value=''>-- اختر بديلاً --</option>"+free.map(function(ft){
+            return"<option value='"+ft+"' "+(pick===ft?"selected":"")+">"+ft+" (رصيد الاحتياطي: "+bal[ft]+")</option>";
+          }).join("");
+          h+="<tr><td><b>ح"+p+"</b></td><td><b>"+c+"</b></td><td>"+it.s+"</td><td style='color:#dc2626;font-weight:bold'>"+it.t+"</td><td><select class='sub-sel' data-p='"+p+"' data-c='"+c+"' onchange='pickSub(this)'>"+opts+"</select></td></tr>";
+        }
+      });
+    });
+    tblSub.innerHTML=h;
+  }
+  var bBox=document.getElementById("subBalBox");
+  if(!bBox){
+    bBox=document.createElement("div");bBox.id="subBalBox";bBox.style.marginTop="10px";
+    tblSub.insertAdjacentElement("afterend",bBox);
+  }
+  bBox.innerHTML="<div style='font-weight:bold;color:#1e3a8a;margin-bottom:6px'>⚖️ سجل رصيد حصص الاحتياطي التراكمي للمعلمين (لتحقيق العدالة):</div><div class='grid'>"+T.map(function(t){
+    return"<div class='card' style='background:#f8fafc;border:1px solid #cbd5e1;font-size:11px'>"+t+"<br><span style='color:#d97706'>احتياطي: "+bal[t]+"</span></div>";
+  }).join("")+"</div>";
+};
+
+function showStudentProfile(name,cls){
+  var a=0,l=0,e=0,dates=[];
+  Object.keys(db.a).forEach(function(k){
+    var pts=k.split("_");
+    if(pts[1]===cls&&db.a[k]&&db.a[k][name]){
+      var st=db.a[k][name];
+      if(st==="a"){a++;dates.push(pts[0]+" ("+(pts[2]||"")+" غياب)");}
+      else if(st==="l")l++;
+      else if(st==="e")e++;
+    }
+  });
+  var med=db.med&&db.med[name]?db.med[name]:"لا توجد ملاحظات صحية";
+  var w=window.open("","","width=500,height=480");
+  w.document.write("<html dir='rtl'><body style='font-family:Tahoma;padding:20px;line-height:1.8'><h3>📋 ملف الطالب الشامل</h3><p><b>الاسم:</b> "+name+" | <b>الفصل:</b> "+cls+"</p><p><b>حصص الغياب:</b> "+a+" | <b>التأخر:</b> "+l+" | <b>الإذن:</b> "+e+"</p><p><b>الحالة الصحية:</b> "+med+"</p><hr><b>سجل التواريخ:</b><br><small>"+(dates.join(" ، ")||"لا يوجد غياب مسجل")+"</small><br><br><button onclick='window.print()'>🖨️ طباعة تقرير ولي الأمر</button></body></html>");
+}
+
+var origDrwWarn=drwWarn;
+drwWarn=function(){
+  origDrwWarn();
+  tblWarn.querySelectorAll("tr").forEach(function(tr,idx){
+    if(idx===0)return;
+    var tds=tr.querySelectorAll("td");
+    if(tds.length>=2){
+      var nm=tds[0].innerText.trim(),cl=tds[1].innerText.trim();
+      tds[0].innerHTML="<a href='javascript:void(0)' onclick='showStudentProfile(\""+nm+"\",\""+cl+"\")' style='color:#1d4ed8;text-decoration:underline;font-weight:bold'>"+nm+" 🪪</a>";
+    }
+  });
+};
+
+var origDrwDash=drwDash;
+drwDash=function(){
+  origDrwDash();
+  var counts={};
+  Object.keys(db.a).forEach(function(k){var pts=k.split("_"),c=pts[1],rec=db.a[k];if(rec)Object.keys(rec).forEach(function(n){if(rec[n]==="a"){var id=c+"|"+n;counts[id]=(counts[id]||0)+1;}});});
+  var all=[];C.forEach(function(c){getStudents(c).forEach(function(n){all.push({n:n,c:c,a:counts[c+"|"+n]||0});});});
+  all.sort(function(x,y){return x.a-y.a});
+  var hBox=document.getElementById("honorBox");
+  if(!hBox){
+    hBox=document.createElement("div");hBox.id="honorBox";
+    dashCards.insertAdjacentElement("afterend",hBox);
+  }
+  hBox.innerHTML="<div style='font-weight:bold;color:#166534;margin:8px 0 6px'>🏅 لوحة شرف أوائل الانضباط (أقل الطلاب غيابًا بالمدرسة):</div><div class='grid'>"+all.slice(0,10).map(function(s,i){
+    return"<div class='card' style='background:#f0fdf4;border:1px solid #86efac'>🥇 #"+(i+1)+" "+s.n+"<br><small>فصل "+s.c+" (غياب: "+s.a+")</small></div>";
+  }).join("")+"</div>";
+};
 </script></body></html>
