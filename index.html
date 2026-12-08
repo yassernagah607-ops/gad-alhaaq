@@ -399,4 +399,54 @@ function drwMaster(){
   tblMaster.innerHTML=h;
 }
 drwMaster();
+(function(){
+  var r=document.querySelector("#t9 .row");
+  if(r&&!document.getElementById("mDaySel")){
+    var sel=document.createElement("select");
+    sel.id="mDaySel";
+    sel.innerHTML="<option value='ALL'>📅 عرض الأسبوع كاملاً</option>"+D.map(function(d){return"<option value='"+d+"'>يوم "+d+"</option>"}).join("");
+    sel.onchange=drwMaster;
+    r.insertBefore(sel,r.firstChild);
+  }
+})();
+
+function getSubColor(s){
+  var m={
+    "لغة عربية":"#f3e8ff;color:#6b21a8",
+    "تربية دينية":"#dcfce7;color:#166534",
+    "لغة إنجليزية":"#dbeafe;color:#1e40af",
+    "دراسات اجتماعية":"#fef3c7;color:#92400e",
+    "رياضيات":"#fee2e2;color:#991b1b",
+    "علوم":"#ffedd5;color:#9a3412",
+    "حاسب آلي":"#e0f2fe;color:#075985",
+    "تربية فنية":"#fce7f3;color:#9d174d",
+    "تربية رياضية":"#ecfccb;color:#3f6212"
+  };
+  return m[s]||"#f1f5f9;color:#334155";
+}
+
+function drwMaster(){
+  var f=document.getElementById("mDaySel")?document.getElementById("mDaySel").value:"ALL";
+  var days=f==="ALL"?D:[f];
+  var h="<tr><th style='background:#0f172a;min-width:48px'>الفصل</th>";
+  days.forEach(function(d){P.forEach(function(p){h+="<th style='min-width:72px'>"+d+"<br>ح"+p+"</th>"});});
+  h+="</tr>";
+  C.forEach(function(c){
+    h+="<tr><th style='background:#1e293b'>"+c+"</th>";
+    days.forEach(function(d){
+      P.forEach(function(p){
+        var it=db.s[c]&&db.s[c][d+"-"+p];
+        if(it&&it.t){
+          var st=getSubColor(it.s);
+          h+="<td style='padding:4px 2px;line-height:1.35;background:"+st.split(";")[0]+"'><b style='color:#0f172a;font-size:10px'>"+it.t+"</b><br><span style='font-size:9px;font-weight:bold;"+st.split(";")[1]+"'>"+(it.s&&it.s!=="—"?it.s:"")+"</span></td>";
+        }else{
+          h+="<td>—</td>";
+        }
+      });
+    });
+    h+="</tr>";
+  });
+  tblMaster.innerHTML=h;
+}
+drwMaster();
 </script></body></html>
