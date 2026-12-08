@@ -693,4 +693,26 @@ drwDash=function(){
     return"<div class='card' style='background:#f0fdf4;border:1px solid #86efac'>🥇 #"+(i+1)+" "+s.n+"<br><small>فصل "+s.c+" (غياب: "+s.a+")</small></div>";
   }).join("")+"</div>";
 };
+drwWarn=function(){
+  var q=(srchSt.value||"").trim(),counts={};
+  Object.keys(db.a).forEach(function(k){var parts=k.split("_"),c=parts[1],rec=db.a[k];if(rec)Object.keys(rec).forEach(function(n){if(rec[n]==="a"){var id=c+"|"+n;counts[id]=(counts[id]||0)+1;}});});
+  var h="<tr><th>اسم الطالب</th><th>الفصل</th><th>عدد حصص الغياب</th><th>حالة الإنذار</th></tr>";
+  C.forEach(function(c){getStudents(c).forEach(function(n){if(q&&!n.includes(q))return;var cnt=counts[c+"|"+n]||0;var st=cnt>=35?"🔴 إنذار فصل (تجاوز 15 يومًا)":cnt>=20?"🟠 إنذار ثانٍ":cnt>=10?"🟡 إنذار أول":"🟢 منتظم";h+="<tr><td><a href='javascript:void(0)' onclick='showStudentProfile(\""+n+"\",\""+c+"\")' style='color:#1d4ed8;text-decoration:underline;font-weight:bold'>"+n+" 🪪</a></td><td>"+c+"</td><td>"+cnt+"</td><td>"+st+"</td></tr>";});});
+  tblWarn.innerHTML=h;
+};
+
+drwDash=function(){
+  dashCards.innerHTML="<div class='card' style='background:#e0f2fe;color:#075985'>عدد الفصول: 11</div><div class='card' style='background:#dcfce7;color:#166534'>عدد المعلمين: "+T.length+"</div><div class='card' style='background:#fef3c7;color:#92400e'>الحصص اليومية: 7</div>";
+  var counts={};
+  Object.keys(db.a).forEach(function(k){var pts=k.split("_"),c=pts[1],rec=db.a[k];if(rec)Object.keys(rec).forEach(function(n){if(rec[n]==="a"){var id=c+"|"+n;counts[id]=(counts[id]||0)+1;}});});
+  var all=[];C.forEach(function(c){getStudents(c).forEach(function(n){all.push({n:n,c:c,a:counts[c+"|"+n]||0});});});
+  all.sort(function(x,y){return x.a-y.a});
+  var hBox=document.getElementById("honorBox");
+  if(!hBox){hBox=document.createElement("div");hBox.id="honorBox";dashCards.insertAdjacentElement("afterend",hBox);}
+  hBox.innerHTML="<div style='font-weight:bold;color:#166534;margin:8px 0 6px'>🏅 لوحة شرف أوائل الانضباط (أقل الطلاب غيابًا بالمدرسة):</div><div class='grid'>"+all.slice(0,10).map(function(s,i){return"<div class='card' style='background:#f0fdf4;border:1px solid #86efac'>🥇 #"+(i+1)+" "+s.n+"<br><small>فصل "+s.c+" (غياب: "+s.a+")</small></div>";}).join("")+"</div>";
+  tblMon.innerHTML="<tr><th>الفصل</th><th>عدد الطلاب</th><th>إجمالي سجلات الغياب</th></tr>"+C.map(function(c){return"<tr><td><b>"+c+"</b></td><td>"+getStudents(c).length+"</td><td>—</td></tr>"}).join("");
+  dayChart.innerHTML=D.map(function(d){return"<div class='card' style='background:#f8fafc;border:1px solid #cbd5e1'>"+d+"</div>"}).join("");
+  tblVis.innerHTML="<tr><th>التاريخ</th><th>الزائر</th><th>القسم</th><th>التوصيات</th></tr>"+db.vis.map(function(v){return"<tr><td>"+v.dt+"</td><td>"+v.nm+"</td><td>"+v.dep+"</td><td>"+v.nt+"</td></tr>"}).join("");
+  tblTask.innerHTML="<tr><th>المعلم</th><th>التكليف الإداري</th></tr>"+T.slice(0,10).map(function(t){return"<tr><td>"+t+"</td><td><input data-t='"+t+"' value='"+(db.tsk[t]||"")+"' placeholder='اكتب التكليف...'></td></tr>"}).join("");
+};
 </script></body></html>
