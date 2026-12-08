@@ -773,4 +773,40 @@ var _dDash=drwDash;drwDash=function(){_dDash();tblTask.innerHTML="<tr><th>م</th
   };
   drwByT();
 })();
+function drwMaster(){
+  var f=document.getElementById("mDaySel")?document.getElementById("mDaySel").value:"ALL";
+  var days=f==="ALL"?D:[f];
+  var wrap=tblMaster.parentElement;
+  if(wrap)wrap.style.overflowX="visible";
+  tblMaster.style.cssText="width:100%;table-layout:fixed;font-size:8.5px;border-collapse:collapse";
+  var h="<tr><th style='background:#0f172a;width:72px;padding:2px'>المعلم</th><th style='background:#1e3a8a;width:24px;padding:2px'>ن</th>";
+  days.forEach(function(d){
+    P.forEach(function(p,pi){
+      var bdr=pi===0?"border-right:2px solid #0f172a;":"";
+      h+="<th style='padding:2px 0;font-size:8px;"+bdr+"'>"+d.slice(0,3)+"<br>"+p+"</th>";
+    });
+  });
+  h+="</tr>";
+  T.forEach(function(t){
+    var load=0;
+    var rowHtml="";
+    days.forEach(function(d){
+      P.forEach(function(p,pi){
+        var bdr=pi===0?"border-right:2px solid #94a3b8;":"";
+        var found=null;
+        C.forEach(function(c){var it=db.s[c]&&db.s[c][d+"-"+p];if(it&&it.t===t)found={c:c,s:it.s};});
+        if(found){
+          load++;
+          var st=getSubColor(found.s);
+          rowHtml+="<td style='padding:1px 0;font-weight:bold;background:"+st.split(";")[0]+";"+st.split(";")[1]+";"+bdr+"' title='"+t+" - "+found.s+" ("+found.c+")'>"+found.c+"</td>";
+        }else{
+          rowHtml+="<td style='padding:1px 0;color:#e2e8f0;"+bdr+"'>·</td>";
+        }
+      });
+    });
+    h+="<tr><th style='background:#1e293b;text-align:right;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' title='"+t+"'>"+t+"</th><td style='background:#f1f5f9;font-weight:bold;color:#0f172a'>"+load+"</td>"+rowHtml+"</tr>";
+  });
+  tblMaster.innerHTML=h;
+}
+drwMaster();
 </script></body></html>
