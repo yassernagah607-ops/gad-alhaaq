@@ -716,4 +716,61 @@ drwDash=function(){
   tblTask.innerHTML="<tr><th>المعلم</th><th>التكليف الإداري</th></tr>"+T.slice(0,10).map(function(t){return"<tr><td>"+t+"</td><td><input data-t='"+t+"' value='"+(db.tsk[t]||"")+"' placeholder='اكتب التكليف...'></td></tr>"}).join("");
 };
 var _dDash=drwDash;drwDash=function(){_dDash();tblTask.innerHTML="<tr><th>م</th><th>المعلم</th><th>التكليف الإداري</th></tr>"+T.map(function(t,i){return"<tr><td>"+(i+1)+"</td><td><b>"+t+"</b></td><td><input data-t='"+t+"' value='"+(db.tsk[t]||"")+"' placeholder='اكتب التكليف الإداري...'></td></tr>"}).join("");};
+(function(){
+  var t2=document.getElementById("t2");
+  if(!t2||document.getElementById("byTeacherBox"))return;
+  var box=document.createElement("div");
+  box.id="byTeacherBox";
+  box.style.cssText="margin-top:14px;padding-top:12px;border-top:2px dashed #cbd5e1;display:flex;flex-direction:column;gap:8px";
+  box.innerHTML="<div class='row'><b style='color:#1e3a8a'>⚡ الإدخال السريع حسب المعلم:</b><select id='qTeacher'></select><select id='qSubj'></select><button class='btn' style='background:#2563eb' id='svByT'>💾 حفظ جدول هذا المعلم</button></div><table id='tblByT'></table>";
+  t2.appendChild(box);
+  qTeacher.innerHTML=T.map(function(t){return"<option value='"+t+"'>"+t+"</option>"}).join("");
+  qSubj.innerHTML=S.filter(function(x){return x!=="—"}).map(function(s){return"<option value='"+s+"'>"+s+"</option>"}).join("");
+
+  function guessSubj(tName){
+    var found="";
+    C.forEach(function(c){if(db.s[c])Object.values(db.s[c]).forEach(function(it){if(it&&it.t===tName&&it.s&&it.s!=="—")found=it.s;});});
+    if(found)qSubj.value=found;
+  }
+
+  function drwByT(){
+    var t=qTeacher.value;
+    guessSubj(t);
+    var h="<tr><th>اليوم / الحصة</th>"+P.map(function(p){return"<th>ح"+p+"</th>"}).join("")+"</tr>";
+    D.forEach(function(d){
+      h+="<tr><th>"+d+"</th>";
+      P.forEach(function(p){
+        var curC="";
+        C.forEach(function(c){var it=db.s[c]&&db.s[c][d+"-"+p];if(it&&it.t===t)curC=c;});
+        var opts="<option value=''>— فاضي —</option>"+C.map(function(c){
+          var other=db.s[c]&&db.s[c][d+"-"+p];
+          var busyTxt=(other&&other.t&&other.t!==t)?" (محجوز: "+other.t.split(" ")[0]+")":"";
+          return"<option value='"+c+"' "+(curC===c?"selected":"")+">فصل "+c+busyTxt+"</option>";
+        }).join("");
+        h+="<td><select data-k='"+d+"-"+p+"'>"+opts+"</select></td>";
+      });
+      h+="</tr>";
+    });
+    tblByT.innerHTML=h;
+  }
+
+  qTeacher.onchange=drwByT;
+  svByT.onclick=function(){
+    var t=qTeacher.value,sub=qSubj.value;
+    tblByT.querySelectorAll("select").forEach(function(el){
+      var k=el.getAttribute("data-k"),chosenC=el.value;
+      C.forEach(function(c){
+        if(db.s[c]&&db.s[c][k]&&db.s[c][k].t===t&&c!==chosenC){
+          db.s[c][k]={s:"—",t:""};
+        }
+      });
+      if(chosenC){
+        if(!db.s[chosenC])db.s[chosenC]={};
+        db.s[chosenC][k]={s:sub,t:t};
+      }
+    });
+    sv();drwC();drwMaster();toast("✅ تم حفظ جدول أ/ "+t+" وتحديث جميع الجداول!");
+  };
+  drwByT();
+})();
 </script></body></html>
