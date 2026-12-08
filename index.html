@@ -715,4 +715,5 @@ drwDash=function(){
   tblVis.innerHTML="<tr><th>التاريخ</th><th>الزائر</th><th>القسم</th><th>التوصيات</th></tr>"+db.vis.map(function(v){return"<tr><td>"+v.dt+"</td><td>"+v.nm+"</td><td>"+v.dep+"</td><td>"+v.nt+"</td></tr>"}).join("");
   tblTask.innerHTML="<tr><th>المعلم</th><th>التكليف الإداري</th></tr>"+T.slice(0,10).map(function(t){return"<tr><td>"+t+"</td><td><input data-t='"+t+"' value='"+(db.tsk[t]||"")+"' placeholder='اكتب التكليف...'></td></tr>"}).join("");
 };
+var _dDash=drwDash;drwDash=function(){_dDash();tblTask.innerHTML="<tr><th>م</th><th>المعلم</th><th>التكليف الإداري</th></tr>"+T.map(function(t,i){return"<tr><td>"+(i+1)+"</td><td><b>"+t+"</b></td><td><input data-t='"+t+"' value='"+(db.tsk[t]||"")+"' placeholder='اكتب التكليف الإداري...'></td></tr>"}).join("");};
 </script></body></html>
