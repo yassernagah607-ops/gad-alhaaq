@@ -382,4 +382,21 @@ csvMaster.onclick=function(){exportTableCSV(tblMaster,"الجدول_المجمع
 csvMon.onclick=function(){exportTableCSV(tblMon,"التقرير_الشهري.csv")};
 
 drwS();pullCloud();
+function drwMaster(){
+  var h="<tr><th>الفصل</th>";
+  D.forEach(function(d){P.forEach(function(p){h+="<th>"+d+"<br>ح"+p+"</th>"});});
+  h+="</tr>";
+  C.forEach(function(c){
+    h+="<tr><th>"+c+"</th>";
+    D.forEach(function(d){
+      P.forEach(function(p){
+        var it=db.s[c]&&db.s[c][d+"-"+p];
+        h+=it&&it.t?"<td style='line-height:1.3'><b>"+it.t+"</b><br><span style='color:#1d4ed8;background:#eff6ff;padding:1px 4px;border-radius:4px;font-size:9px'>"+(it.s||"")+"</span></td>":"<td>—</td>";
+      });
+    });
+    h+="</tr>";
+  });
+  tblMaster.innerHTML=h;
+}
+drwMaster();
 </script></body></html>
