@@ -4,7 +4,6 @@
 .app{width:100%;max-width:1150px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 6px 24px #0002;border:1px solid #cbd5e1}
 .head{background:#0f172a;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 .badge{background:#facc15;color:#0f172a;padding:6px 14px;border-radius:20px;font-weight:900;font-size:14px}
-.live-bar{background:#1e3a8a;color:#fff;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;font-weight:bold;border-bottom:2px solid #facc15}
 .tabs{display:flex;background:#1e293b;flex-wrap:wrap}.tab{flex:1;min-width:80px;padding:10px 3px;color:#e2e8f0;border:0;background:none;cursor:pointer;font-weight:bold;font-size:11px}
 .tab.on{background:#fff;color:#1e3a8a;font-weight:900}.tab.rep{background:#dc2626;color:#fff;font-weight:900}.tab.rep.on{background:#fff;color:#dc2626}
 .tab.sub{background:#d97706;color:#fff;font-weight:900}.tab.sub.on{background:#fff;color:#d97706}
@@ -15,16 +14,14 @@ select,textarea,input{padding:9px;border-radius:8px;border:1px solid #cbd5e1;fon
 .st{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border:1px solid #e2e8f0;border-radius:10px;flex-wrap:wrap;gap:6px}
 .sb button{padding:5px 10px;margin-right:4px;cursor:pointer;border-radius:6px;border:1px solid #cbd5e1;background:#f1f5f9;font-weight:bold;font-size:12px}
 .sb button.p{background:#16a34a;color:#fff}.sb button.a{background:#dc2626;color:#fff}.sb button.l{background:#d97706;color:#fff}.sb button.e{background:#0284c7;color:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:6px;max-height:140px;overflow-y:auto;padding:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px}
-.chip{padding:5px 10px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:12px;font-weight:bold}.chip.abs{background:#dc2626;color:#fff}.chip.out{background:#475569;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;max-height:130px;overflow-y:auto;padding:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px}
+.chip{padding:5px 10px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:12px;font-weight:bold}.chip.abs{background:#dc2626;color:#fff}
 table{width:100%;border-collapse:collapse;font-size:11px;text-align:center;table-layout:fixed}th,td{border:1px solid #cbd5e1;padding:4px 2px}th{background:#1e3a8a;color:#fff}td select{width:100%;padding:2px;font-size:11px}
 .alert-box{background:#fef2f2;border:2px solid #dc2626;border-radius:10px;padding:10px 14px;color:#991b1b;font-size:12px}
-.box-sec{background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px}
-.prn{display:none}@media print{.tabs,.row,.btn,.np,.live-bar{display:none!important}.app{box-shadow:none;border:0}.head{background:#fff!important;color:#000!important;border-bottom:2px solid #000}.badge{background:#fff!important;color:#000!important;border:1px solid #000}.prn{display:block!important;margin-top:30px;text-align:left;padding-left:30px;font-size:16px;font-weight:900}}
+.prn{display:none}@media print{.tabs,.row,.btn,.np{display:none!important}.app{box-shadow:none;border:0}.head{background:#fff!important;color:#000!important;border-bottom:2px solid #000}.badge{background:#fff!important;color:#000!important;border:1px solid #000}.prn{display:block!important;margin-top:30px;text-align:left;padding-left:30px;font-size:16px;font-weight:900}}
 </style></head><body><div class="app">
-<div class="head"><b style="font-size:18px">🏫 مدرسة جاد الحق علي جاد الحق الإعدادية بنين</b><span class="badge">إدارة غرب المنصورة | 11 فصلاً - 7 حصص</span><button class="btn np" style="background:#0284c7;padding:5px 10px;font-size:12px" onclick="pullCloud()">☁️ تحديث الآن</button></div>
-<div class="live-bar" id="liveBellBar"><span id="liveSlotTxt">⏰ جاري تحديد الحصة الحالية...</span><span id="liveRemTxt" style="color:#facc15"></span></div>
-
+<div class="head"><b style="font-size:18px">🏫 مدرسة جاد الحق علي جاد الحق الإعدادية بنين</b><span class="badge">إدارة غرب المنصورة | 11 فصلاً - 7 حصص</span><button class="btn np" style="background:#0284c7;padding:5px 10px;font-size:12px" onclick="pullCloud()">☁️ تحديث الآن</button>
+</div>
 <div class="tabs"><button class="tab on" id="b1">1. غياب الطلاب</button><button class="tab" id="b2">🔒 2. جدول الفصول</button><button class="tab" id="b3">3. جدول المعلم</button><button class="tab" id="b4">🔒 4. القوائم والنسخ</button><button class="tab rep" id="b5">🔒 5. التقرير</button><button class="tab sub" id="b6">🔒 6. الاحتياطي</button><button class="tab" id="b7">🔒 7. بحث وإنذارات</button><button class="tab" id="b8">🔒 8. الإشراف</button><button class="tab" id="b9">📊 9. المجمّع</button><button class="tab" id="b10">📈 10. المؤشرات</button></div>
 
 <div id="t1" class="scr on"><div class="row"><input type="date" id="attDate"><select id="selT"></select><select id="selC"></select><select id="selP"><option value="1">ح1</option><option value="2">ح2</option><option value="3">ح3</option><option value="4">ح4</option><option value="5">ح5</option><option value="6">ح6</option><option value="7">ح7</option></select><button class="btn" style="background:#0284c7" id="cpyPrev">📋 نسخ السابقة</button></div><div id="stat" class="grid"></div><div id="box" style="display:flex;flex-direction:column;gap:6px;max-height:370px;overflow-y:auto"></div><button class="btn" id="sv1">💾 حفظ الغياب</button></div>
@@ -33,64 +30,28 @@ table{width:100%;border-collapse:collapse;font-size:11px;text-align:center;table
 
 <div id="t3" class="scr"><div class="row"><select id="vwT"></select><button class="btn" style="background:#0f172a" onclick="window.print()">🖨️ طباعة</button></div><div id="infT" style="font-weight:bold;text-align:center"></div><table id="tblT"></table><div class="prn">مدير المدرسة<br>أ. ياسر عبد المحسن</div></div>
 
-<div id="t4" class="scr">
-  <div class="row"><select id="edC"></select><button class="btn" id="svL">💾 حفظ أسماء الفصل</button></div>
-  <textarea id="nArea" rows="4" placeholder="أسماء طلاب الفصل (كل اسم في سطر أو مفصول بفاصلة)..."></textarea>
-  <div class="row"><textarea id="zArea" rows="2" style="flex:1" placeholder="كود الجداول..."></textarea><button class="btn" style="background:#2563eb" id="impZ">➕ إضافة</button></div>
-  <div class="box-sec">
-    <div style="font-weight:bold;color:#1e3a8a;margin-bottom:6px">⏰ إعدادات مواعيد الحصص والطابور والفسحة (تُستخدم للتزامن التلقائي):</div>
-    <div id="bellSettingsGrid" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))"></div>
-    <button class="btn" style="background:#0284c7;margin-top:8px" id="svBells">💾 حفظ مواعيد الحصص</button>
-  </div>
-  <div class="row" style="background:#f8fafc;padding:10px;border-radius:8px;border:1px solid #cbd5e1"><b>النسخ الاحتياطي وكلمة السر:</b><button class="btn" style="background:#0f172a" id="expBtn">⬇ تحميل نسخة</button><input type="file" id="impFile" accept=".json"><button class="btn" style="background:#7c3aed" id="chgPass">🔑 تغيير كلمة السر</button></div>
-</div>
+<div id="t4" class="scr"><div class="row"><select id="edC"></select><button class="btn" id="svL">💾 حفظ أسماء الفصل</button></div><textarea id="nArea" rows="4" placeholder="أسماء طلاب الفصل (كل اسم في سطر أو مفصول بفاصلة)..."></textarea><div class="row"><textarea id="zArea" rows="2" style="flex:1" placeholder="كود الجداول..."></textarea><button class="btn" style="background:#2563eb" id="impZ">➕ إضافة</button></div><div class="row" style="background:#f8fafc;padding:10px;border-radius:8px;border:1px solid #cbd5e1"><b>النسخ الاحتياطي وكلمة السر:</b><button class="btn" style="background:#0f172a" id="expBtn">⬇ تحميل نسخة</button><input type="file" id="impFile" accept=".json"><button class="btn" style="background:#7c3aed" id="chgPass">🔑 تغيير كلمة السر</button></div></div>
 
 <div id="t5" class="scr"><div class="row"><input type="date" id="repDate"><select id="repP"><option value="1">ح1</option><option value="2">ح2</option><option value="3">ح3</option><option value="4">ح4</option><option value="5">ح5</option><option value="6">ح6</option><option value="7">ح7</option></select><button class="btn" style="background:#0f172a" onclick="window.print()">🖨️ طباعة</button><button class="btn" style="background:#15803d" id="csvRep">📊 إكسل</button></div><div style="font-weight:bold;color:#1e3a8a" class="np">📡 مؤشر رصد الفصول للحصة المختارة (أخضر = مرصود | أحمر = لم يُرصد بعد):</div><div id="clsStatus" class="grid np"></div><div id="leakBox" class="np"></div><div id="repStat" class="grid"></div><table id="tblRep" style="table-layout:auto"></table><div style="font-weight:bold;color:#1e3a8a;margin-top:6px">🏆 ترتيب الفصول حسب الانضباط:</div><div id="clsRank" class="grid"></div><div class="prn">مدير المدرسة<br>أ. ياسر عبد المحسن</div></div>
 
-<div id="t6" class="scr">
-  <div class="row"><input type="date" id="subDate"><select id="subDay"><option>الأحد</option><option>الإثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option></select><button class="btn" id="svSub">💾 حفظ الاحتياطي</button><button class="btn" style="background:#16a34a" id="waSub">📱 نسخ للواتساب</button><button class="btn" style="background:#0f172a" onclick="window.print()">🖨️ طباعة</button></div>
-  <div class="box-sec np">
-    <div style="font-weight:bold;color:#475569;margin-bottom:4px">🚫 المعلمون المنتدبون خارج المدرسة في يوم (<span id="outDayLbl">الأحد</span>) — اضغط لاستثنائهم من الترشح في هذا اليوم:</div>
-    <div id="outChips" class="chips" style="max-height:95px"></div>
-  </div>
-  <div class="np"><b>👨‍🏫 اختر المعلمين الغائبين اليوم (الترشيح يساوي بين جميع الأنصبة ويرتب بالأقل أخذًا للاحتياطي هذا الشهر):</b></div>
-  <div id="tChips" class="chips np"></div>
-  <div id="subHdr" style="background:#fef3c7;padding:8px;border-radius:8px;font-weight:bold;text-align:center"></div>
-  <table id="tblSub" style="table-layout:auto"></table>
-  <div style="font-weight:bold;color:#1e3a8a;margin-top:8px">⚖️ كشف عدالة الاحتياطي الشهري (إجمالي حصص الاحتياطي لكل معلم خلال الشهر الحالي):</div>
-  <table id="tblSubStats" style="table-layout:auto"></table>
-  <div class="prn">مدير المدرسة<br>أ. ياسر عبد المحسن</div>
-</div>
+<div id="t6" class="scr"><div class="row"><input type="date" id="subDate"><select id="subDay"><option>الأحد</option><option>الإثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option></select><button class="btn" id="svSub">💾 حفظ</button><button class="btn" style="background:#16a34a" id="waSub">📱 نسخ للواتساب</button><button class="btn" style="background:#0f172a" onclick="window.print()">🖨️ طباعة</button></div><div class="np"><b>اختر المعلمين الغائبين اليوم (يتم ترشيح البديل الفاضي والأقل نصابًا تلقائيًا):</b></div><div id="tChips" class="chips np"></div><div id="subHdr" style="background:#fef3c7;padding:8px;border-radius:8px;font-weight:bold;text-align:center"></div><table id="tblSub" style="table-layout:auto"></table><div class="prn">مدير المدرسة<br>أ. ياسر عبد المحسن</div></div>
 
-<div id="t7" class="scr"><div class="row"><input type="text" id="srchSt" placeholder="🔍 اكتب اسم الطالب للبحث السريع أو طباعة ملفه وإنذاره..."><button class="btn" style="background:#15803d" id="csvWarn">📊 إكسل</button><button class="btn" style="background:#0f172a" onclick="window.print()">🖨️ طباعة</button></div><table id="tblWarn" style="table-layout:auto"></table><div class="prn">مدير المدرسة<br>أ. ياسر عبد المحسن</div></div>
+<div id="t7" class="scr"><div class="row"><input type="text" id="srchSt" placeholder="🔍 اكتب اسم الطالب للبحث السريع..."><button class="btn" style="background:#15803d" id="csvWarn">📊 إكسل</button><button class="btn" style="background:#0f172a" onclick="window.print()">🖨️ طباعة</button></div><table id="tblWarn" style="table-layout:auto"></table><div class="prn">مدير المدرسة<br>أ. ياسر عبد المحسن</div></div>
 
 <div id="t8" class="scr"><div class="row"><button class="btn" id="svSup">💾 حفظ الإشراف</button><button class="btn" style="background:#0f172a" onclick="window.print()">🖨️ طباعة</button></div><table id="tblSup" style="table-layout:auto"></table><div class="prn">مدير المدرسة<br>أ. ياسر عبد المحسن</div></div>
 
 <div id="t9" class="scr"><div class="row"><button class="btn" style="background:#15803d" id="csvMaster">📊 إكسل</button><button class="btn" style="background:#0f172a" onclick="window.print()">🖨️ طباعة الجدول المجمّع</button></div><div style="overflow-x:auto"><table id="tblMaster" style="table-layout:auto;font-size:10px"></table></div><div class="prn">مدير المدرسة<br>أ. ياسر عبد المحسن</div></div>
 
-<div id="t10" class="scr"><div class="row"><input type="month" id="repMon"><button class="btn" style="background:#15803d" id="csvMon">📊 إكسل الشهري</button><button class="btn" id="svTask">💾 حفظ التكليفات</button><button class="btn" style="background:#0f172a" onclick="window.print()">🖨️ طباعة التقرير الشهري</button></div><div id="dashCards" class="grid"></div><div style="font-weight:bold;color:#1e3a8a">🏅 لوحة شرف أوائل الانضباط (صفر غياب وصفر تأخر خلال الشهر):</div><div id="topHonorGrid" class="grid"></div><div style="font-weight:bold;color:#1e3a8a">📅 التقرير الإحصائي الشهري للفصول:</div><table id="tblMon" style="table-layout:auto"></table><div style="font-weight:bold;color:#1e3a8a">📊 تحليل الغياب حسب أيام الأسبوع:</div><div id="dayChart" class="grid"></div><div style="font-weight:bold;color:#1e3a8a">📝 دفتر زيارات الموجهين ولجان المتابعة:</div><div class="row np"><input type="date" id="visDt"><input type="text" id="visNm" placeholder="اسم الزائر / الموجه..."><input type="text" id="visDep" placeholder="المادة / القسم..."><input type="text" id="visNt" placeholder="أهم التوصيات..."><button class="btn" id="addVis">+ إضافة زيارة</button></div><table id="tblVis" style="table-layout:auto"></table><div style="font-weight:bold;color:#1e3a8a">📋 سجل التكليفات الإدارية للمعلمين:</div><table id="tblTask" style="table-layout:auto"></table><div class="prn">مدير المدرسة<br>أ. ياسر عبد المحسن</div></div>
+<div id="t10" class="scr"><div class="row"><input type="month" id="repMon"><button class="btn" style="background:#15803d" id="csvMon">📊 إكسل الشهري</button><button class="btn" id="svTask">💾 حفظ التكليفات</button><button class="btn" style="background:#0f172a" onclick="window.print()">🖨️ طباعة التقرير الشهري</button></div><div id="dashCards" class="grid"></div><div style="font-weight:bold;color:#1e3a8a">📅 التقرير الإحصائي الشهري للفصول:</div><table id="tblMon" style="table-layout:auto"></table><div style="font-weight:bold;color:#1e3a8a">📊 تحليل الغياب حسب أيام الأسبوع:</div><div id="dayChart" class="grid"></div><div style="font-weight:bold;color:#1e3a8a">📝 دفتر زيارات الموجهين ولجان المتابعة:</div><div class="row np"><input type="date" id="visDt"><input type="text" id="visNm" placeholder="اسم الزائر / الموجه..."><input type="text" id="visDep" placeholder="المادة / القسم..."><input type="text" id="visNt" placeholder="أهم التوصيات..."><button class="btn" id="addVis">+ إضافة زيارة</button></div><table id="tblVis" style="table-layout:auto"></table><div style="font-weight:bold;color:#1e3a8a">📋 سجل التكليفات الإدارية للمعلمين:</div><table id="tblTask" style="table-layout:auto"></table><div class="prn">مدير المدرسة<br>أ. ياسر عبد المحسن</div></div>
 </div>
 
 <script>
 var D="الأحد,الإثنين,الثلاثاء,الأربعاء,الخميس".split(","),P="1,2,3,4,5,6,7".split(","),C="1/1,1/2,1/3,1/4,1/5,1/6,2/1,2/2,2/3,2/4,2/5".split(","),S="—,لغة عربية,تربية دينية,لغة إنجليزية,دراسات اجتماعية,رياضيات,علوم,حاسب آلي,تربية فنية,تربية رياضية,موسيقى,مجال صناعي,مجال زراعي,صحافة,مكتبة".split(","),T="وفاء مهدي,على حسني,عزة المتولي,عبير عطيفي,رحاب,سالي الحلو,مارثا,عاصم عبد المجيد,نادية عوض,فرج,رشا مصطفى,وليد عثمان,زينب الدمرداش,فوزي رزق,عز الدين,ندى,أحمد يسن,محمد مسعد,كامل,سامية محمد,أسام محمود,نورهان,محمد طارق,نادية عمر,هشام,اماني احمد,السيد الدهتوري,سحر,نبوية عبد,سلوى محمد,ايناس,أحمد اسماعيل,وجيدة زراعة,محمد رزق,ريهام,اسلام".split(",");
 var SUB_T={"لغة عربية":"وفاء مهدي,على حسني,عزة المتولي,عبير عطيفي,رحاب,سالي الحلو,عاصم عبد المجيد,فرج","تربية دينية":"على حسني,عزة المتولي,رحاب,مارثا,عاصم عبد المجيد,فرج","لغة إنجليزية":"نادية عوض,رشا مصطفى,وليد عثمان,فوزي رزق","دراسات اجتماعية":"زينب الدمرداش,عز الدين,ندى","رياضيات":"أحمد يسن,محمد مسعد,كامل,سامية محمد,نورهان","علوم":"أسام محمود,محمد طارق,نادية عمر","حاسب آلي":"هشام,اماني احمد,سحر","تربية فنية":"السيد الدهتوري,نبوية عبد,سلوى محمد","تربية رياضية":"أحمد اسماعيل","موسيقى":"ايناس","مجال صناعي":"محمد رزق","مجال زراعي":"وجيدة زراعة","صحافة":"اسلام","مكتبة":"ريهام"};
 
-var DEFAULT_BELLS=[
-  {id:"assembly",name:"طابور الصباح",s:"07:30",e:"07:45",p:""},
-  {id:"p1",name:"الحصة الأولى (ح1)",s:"07:45",e:"08:30",p:"1"},
-  {id:"p2",name:"الحصة الثانية (ح2)",s:"08:30",e:"09:15",p:"2"},
-  {id:"p3",name:"الحصة الثالثة (ح3)",s:"09:15",e:"10:10",p:"3"},
-  {id:"p4",name:"الحصة الرابعة (ح4)",s:"10:10",e:"11:05",p:"4"},
-  {id:"break",name:"الفسحة (بعد الرابعة)",s:"11:05",e:"11:20",p:""},
-  {id:"p5",name:"الحصة الخامسة (ح5)",s:"11:20",e:"12:10",p:"5"},
-  {id:"p6",name:"الحصة السادسة (ح6)",s:"12:10",e:"13:00",p:"6"},
-  {id:"p7",name:"الحصة السابعة (ح7)",s:"13:00",e:"13:50",p:"7"}
-];
-
 var db=JSON.parse(localStorage.getItem("gad_v4")||"{}");
-["a","l","s","ta","sub","sup","beh","ph","tsk","med","out"].forEach(function(k){if(!db[k])db[k]={};});
+["a","l","s","ta","sub","sup","beh","ph","tsk","med","vis"].forEach(function(k){if(!db[k])db[k]={};});
 if(!Array.isArray(db.vis))db.vis=[];
-if(!Array.isArray(db.bells)||!db.bells.length)db.bells=JSON.parse(JSON.stringify(DEFAULT_BELLS));
 if(!db.pw||db.pw.startsWith("H"))db.pw="2026";
 var unlocked=false,today=new Date().toISOString().split("T")[0];
 attDate.value=repDate.value=subDate.value=visDt.value=today;
@@ -99,32 +60,9 @@ repMon.value=today.slice(0,7);
 var CLOUD=atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J3SzUta3N1cTFzMzY3dXAwQmthTEFiM0twdC00aENYb2g3WGRyczBfMlpTY3hjQmdwdHlHOHZTVkNpYUdCd1VpaHV2Zy9leGVj");
 function toast(m,bg){var t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;top:15px;left:50%;transform:translateX(-50%);background:"+(bg||"#16a34a")+";color:#fff;padding:10px 24px;border-radius:10px;font-weight:bold;z-index:9999;box-shadow:0 4px 12px #0003";document.body.appendChild(t);setTimeout(function(){t.remove()},2500);}
 function sv(){localStorage.setItem("gad_v4",JSON.stringify(db));toast("⏳ جاري الرفع للسحابة...","#0284c7");fetch(CLOUD,{method:"POST",body:JSON.stringify(db)}).then(function(){toast("✅ تم الحفظ والرفع للسحابة بنجاح!");}).catch(function(){toast("⚠️ حُفظ محليًا","#d97706");});}
-function pullCloud(){fetch(CLOUD).then(function(r){return r.json()}).then(function(d){if(d&&Object.keys(d).length){["a","l","s","ta","sub","sup","beh","ph","tsk","med","out"].forEach(function(k){if(d[k]&&Object.keys(d[k]).length){if(!db[k])db[k]={};Object.assign(db[k],d[k]);}});if(Array.isArray(d.vis))db.vis=d.vis;if(Array.isArray(d.bells)&&d.bells.length)db.bells=d.bells;if(d.pw&&!d.pw.startsWith("H"))db.pw=d.pw;localStorage.setItem("gad_v4",JSON.stringify(db));drwS();drwC();toast("☁️ تم جلب البيانات من السحابة!");}}).catch(function(){});}
+function pullCloud(){fetch(CLOUD).then(function(r){return r.json()}).then(function(d){if(d&&Object.keys(d).length){["a","l","s","ta","sub","sup","beh","ph","tsk","med"].forEach(function(k){if(d[k]&&Object.keys(d[k]).length){if(!db[k])db[k]={};Object.assign(db[k],d[k]);}});if(Array.isArray(d.vis))db.vis=d.vis;if(d.pw&&!d.pw.startsWith("H"))db.pw=d.pw;localStorage.setItem("gad_v4",JSON.stringify(db));drwS();drwC();toast("☁️ تم جلب البيانات من السحابة!");}}).catch(function(){});}
 
-// نظام التزامن اللحظي مع جدول مواعيد الحصص
-function toMins(hhmm){var parts=(hhmm||"00:00").split(":");return parseInt(parts[0],10)*60+parseInt(parts[1],10);}
-function updateLiveBell(autoSelect){
-  var now=new Date(),cur=now.getHours()*60+now.getMinutes();
-  var active=null;
-  for(var i=0;i<db.bells.length;i++){
-    var b=db.bells[i],st=toMins(b.s),en=toMins(b.e);
-    if(cur>=st && cur<en){active={slot:b,rem:en-cur};break;}
-  }
-  if(active){
-    liveSlotTxt.textContent="🔔 الآن داخل المدرسة: "+active.slot.name+" ("+active.slot.s+" - "+active.slot.e+")";
-    liveRemTxt.textContent="⏳ متبقي "+active.rem+" دقيقة على الجرس";
-    if(autoSelect && active.slot.p){
-      selP.value=active.slot.p;
-      repP.value=active.slot.p;
-    }
-  }else{
-    liveSlotTxt.textContent="🏫 التوقيت الحالي: "+now.toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"})+" (خارج أوقات الحصص)";
-    liveRemTxt.textContent="7 حصص | الفسحة بعد الرابعة";
-  }
-}
-setInterval(function(){updateLiveBell(false);},30000);
-
-function tab(t,b,lk){if(lk&&!unlocked){var p=prompt("🔐 أدخل كلمة مرور الإدارة:");if(p!==db.pw){alert("❌ كلمة المرور غير صحيحة!");return;}unlocked=true;}document.querySelectorAll(".scr").forEach(function(x){x.className="scr"});document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("on")});document.getElementById(t).className="scr on";document.getElementById(b).classList.add("on");if(t==="t2")drwC();if(t==="t3")drwT();if(t==="t4"){ldN();drwBells();}if(t==="t5"){repDate.value=attDate.value;repP.value=selP.value;drwRep()}if(t==="t6")drwSub();if(t==="t7")drwWarn();if(t==="t8")drwSup();if(t==="t9")drwMaster();if(t==="t10")drwDash();}
+function tab(t,b,lk){if(lk&&!unlocked){var p=prompt("🔐 أدخل كلمة مرور الإدارة:");if(p!==db.pw){alert("❌ كلمة المرور غير صحيحة!");return;}unlocked=true;}document.querySelectorAll(".scr").forEach(function(x){x.className="scr"});document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("on")});document.getElementById(t).className="scr on";document.getElementById(b).classList.add("on");if(t==="t2")drwC();if(t==="t3")drwT();if(t==="t4")ldN();if(t==="t5"){repDate.value=attDate.value;repP.value=selP.value;drwRep()}if(t==="t6")drwSub();if(t==="t7")drwWarn();if(t==="t8")drwSup();if(t==="t9")drwMaster();if(t==="t10")drwDash();}
 b1.onclick=function(){tab("t1","b1",false)};b2.onclick=function(){tab("t2","b2",true)};b3.onclick=function(){tab("t3","b3",false)};b4.onclick=function(){tab("t4","b4",true)};b5.onclick=function(){tab("t5","b5",true)};b6.onclick=function(){tab("t6","b6",true)};b7.onclick=function(){tab("t7","b7",true)};b8.onclick=function(){tab("t8","b8",true)};b9.onclick=function(){tab("t9","b9",false)};b10.onclick=function(){tab("t10","b10",true)};
 
 chgPass.onclick=function(){var np=prompt("أدخل كلمة المرور الجديدة للإدارة (6 خانات على الأقل):");if(np&&np.trim().length>=6){db.pw=np.trim();unlocked=false;sv();}else{alert("⚠️ 6 خانات على الأقل!");}};
@@ -138,51 +76,53 @@ function syncTeacherClass(){var t=selT.value,pNo=selP.value,dt=new Date(attDate.
 
 function printPerm(n,c){var rsn=prompt("سبب تصريح الخروج للطالب ("+n+"):","ظروف أسرية / مرضية");if(!rsn)return;var w=window.open("","","width=450,height=380");w.document.write("<html dir='rtl'><body style='font-family:Tahoma;padding:20px;border:2px solid #000'><h3>🏫 مدرسة جاد الحق علي جاد الحق الإعدادية بنين</h3><h4>تصريح خروج طالب من البوابة</h4><p><b>اسم الطالب:</b> "+n+" | <b>الفصل:</b> "+c+"</p><p><b>التاريخ:</b> "+attDate.value+" | <b>الحصة:</b> "+selP.value+"</p><p><b>السبب:</b> "+rsn+"</p><br><p style='text-align:left'><b>مدير المدرسة: أ. ياسر عبد المحسن</b></p><script>window.print()<\/script></body></html>");}
 
-// تبويب 1: غياب الطلاب
 function drwS(){
   var c=selC.value,dt=attDate.value,pNo=selP.value,k=aKey(dt,c,pNo);
   if(!db.a[k])db.a[k]=Object.assign({},getRec(dt,c,pNo));
   var ls=getStudents(c);box.innerHTML="";var p=0,a=0,l=0,e=0;
   ls.forEach(function(n,i){
-    var s=db.a[k][n]||"p";
-    if(s==="p")p++;else if(s==="a")a++;else if(s==="l")l++;else e++;
+    var s=db.a[k][n]||"p";if(s==="p")p++;else if(s==="a")a++;else if(s==="l")l++;else e++;
     var md=db.med[n]?" <span style='background:#e0e7ff;color:#3730a3;padding:2px 6px;border-radius:6px;font-size:11px'>🏥 "+db.med[n]+"</span>":"";
-    var r=document.createElement("div");r.className="st";
-    r.innerHTML="<b>"+(i+1)+". "+n+md+"</b>";
+    var r=document.createElement("div");r.className="st";r.innerHTML="<b>"+(i+1)+". "+n+md+"</b>";
     var bs=document.createElement("div");bs.className="sb";
     "p:✔ حاضر,a:✖ غائب,l:⏰ تأخر,e:🚪 إذن".split(",").forEach(function(x){
-      var z=x.split(":"),cd=z[0],lb=z[1],bt=document.createElement("button");
-      bt.textContent=lb;if(s===cd)bt.className=cd;
-      bt.onclick=function(){db.a[k][n]=cd;drwS();if(cd==="e")printPerm(n,c);};
+      var z=x.split(":"),cd=z[0],lb=z[1],bt=document.createElement("button");bt.textContent=lb;
+      if(s===cd)bt.className=cd;
+      bt.onclick=function(){db.a[k][n]=cd;drwS();if(cd==="e")printPerm(n,c)};
       bs.appendChild(bt);
     });
     r.appendChild(bs);box.appendChild(r);
   });
-  var pct=ls.length?Math.round((p/ls.length)*100):100;
-  stat.innerHTML="<div class='card' style='background:#dcfce7;color:#166534'>حاضر: "+p+"</div><div class='card' style='background:#fee2e2;color:#991b1b'>غائب: "+a+"</div><div class='card' style='background:#fef3c7;color:#92400e'>تأخر: "+l+"</div><div class='card' style='background:#e0f2fe;color:#075985'>إذن: "+e+"</div><div class='card' style='background:#f1f5f9;color:#0f172a'>نسبة الحضور: "+pct+"%</div>";
+  var pct=ls.length?Math.round((p+l)/ls.length*100):100;
+  stat.innerHTML="<div class='card' style='background:#dcfce7;color:#166534'>حاضر: "+p+"</div><div class='card' style='background:#fee2e2;color:#991b1b'>غائب: "+a+"</div><div class='card' style='background:#fef3c7;color:#92400e'>تأخر: "+l+"</div><div class='card' style='background:#e0f2fe;color:#075985'>إذن: "+e+"</div><div class='card' style='background:#f1f5f9'>الحضور: "+pct+"%</div>";
 }
-attDate.onchange=function(){syncTeacherClass();drwS();};
-selT.onchange=function(){syncTeacherClass();drwS();};
-selC.onchange=drwS;selP.onchange=drwS;
+
+selT.onchange=function(){syncTeacherClass();drwS()};
+selP.onchange=function(){syncTeacherClass();drwS()};
+selC.onchange=drwS;attDate.onchange=drwS;
 cpyPrev.onclick=function(){
   var pNo=parseInt(selP.value,10);if(pNo<=1)return alert("هذه هي الحصة الأولى!");
-  var prev=getRec(attDate.value,selC.value,pNo-1);
-  db.a[aKey(attDate.value,selC.value,pNo)]=Object.assign({},prev);
-  drwS();toast("📋 تم نسخ غياب الحصة السابقة");
+  var prev=db.a[aKey(attDate.value,selC.value,pNo-1)];
+  if(!prev)return alert("لا يوجد غياب محفوظ للحصة السابقة!");
+  db.a[aKey(attDate.value,selC.value,pNo)]=Object.assign({},prev);drwS();toast("📋 تم نسخ غياب الحصة "+(pNo-1));
 };
-sv1.onclick=sv;
+sv1.onclick=function(){
+  var k=aKey(attDate.value,selC.value,selP.value);
+  if(!db.a[k])db.a[k]={};
+  getStudents(selC.value).forEach(function(n){if(!db.a[k][n])db.a[k][n]="p";});
+  sv();
+};
 
-// تبويب 2: جدول الفصول
 function drwC(){
   var c=schC.value;if(!db.s[c])db.s[c]={};
   var h="<tr><th>اليوم / الحصة</th>"+P.map(function(p){return"<th>ح"+p+"</th>"}).join("")+"</tr>";
   D.forEach(function(d){
     h+="<tr><th>"+d+"</th>";
     P.forEach(function(p){
-      var cur=(db.s[c][d+"-"+p])||{sub:"—",t:""};
-      var sOpts=S.map(function(s){return"<option "+(cur.sub===s?"selected":"")+">"+s+"</option>"}).join("");
-      var tOpts="<option value=''>— المعلم —</option>"+T.map(function(t){return"<option "+(cur.t===t?"selected":"")+">"+t+"</option>"}).join("");
-      h+="<td><select data-k='"+d+"-"+p+"' data-f='sub'>"+sOpts+"</select><select data-k='"+d+"-"+p+"' data-f='t'>"+tOpts+"</select></td>";
+      var cell=db.s[c][d+"-"+p]||{s:"—",t:""};
+      var sSel="<select data-k='"+d+"-"+p+"' data-f='s'>"+S.map(function(x){return"<option "+(cell.s===x?"selected":"")+">"+x+"</option>"}).join("")+"</select>";
+      var tSel="<select data-k='"+d+"-"+p+"' data-f='t'><option value=''>— معلم —</option>"+T.map(function(x){return"<option "+(cell.t===x?"selected":"")+">"+x+"</option>"}).join("")+"</select>";
+      h+="<td>"+sSel+tSel+"</td>";
     });
     h+="</tr>";
   });
@@ -193,256 +133,179 @@ sv2.onclick=function(){
   var c=schC.value;if(!db.s[c])db.s[c]={};
   tblC.querySelectorAll("select").forEach(function(el){
     var k=el.getAttribute("data-k"),f=el.getAttribute("data-f");
-    if(!db.s[c][k])db.s[c][k]={sub:"—",t:""};
+    if(!db.s[c][k])db.s[c][k]={s:"—",t:""};
     db.s[c][k][f]=el.value;
   });
   sv();
 };
 
-// تبويب 3: جدول المعلم
+function getTeacherLoad(tName){
+  var cnt=0;
+  C.forEach(function(c){if(db.s[c])Object.values(db.s[c]).forEach(function(it){if(it&&it.t===tName)cnt++;});});
+  return cnt;
+}
+
 function drwT(){
-  var t=vwT.value,cnt=0;
+  var t=vwT.value,cnt=getTeacherLoad(t);
+  infT.textContent="الجدول الأسبوعي للأستاذ/ "+t+" (إجمالي النصاب: "+cnt+" حصة)";
   var h="<tr><th>اليوم / الحصة</th>"+P.map(function(p){return"<th>ح"+p+"</th>"}).join("")+"</tr>";
   D.forEach(function(d){
     h+="<tr><th>"+d+"</th>";
     P.forEach(function(p){
-      var cell="—";
-      C.forEach(function(c){
-        var it=db.s[c]&&db.s[c][d+"-"+p];
-        if(it&&it.t===t){cell="<b>"+c+"</b><br>"+it.sub;cnt++;}
-      });
-      h+="<td>"+cell+"</td>";
+      var found="—";
+      C.forEach(function(c){var it=db.s[c]&&db.s[c][d+"-"+p];if(it&&it.t===t)found="فصل "+c+"<br><small>("+it.s+")</small>";});
+      h+="<td>"+found+"</td>";
     });
     h+="</tr>";
   });
   tblT.innerHTML=h;
-  infT.textContent="جدول الأستاذ/ "+t+" — إجمالي النصاب: ("+cnt+") حصة أسبوعيًا";
 }
 vwT.onchange=drwT;
 
-// تبويب 4: القوائم والنسخ والمواعيد
-function ldN(){nArea.value=(db.l[edC.value]||[]).join("
-");}
+function ldN(){nArea.value=getStudents(edC.value).join("\n");}
 edC.onchange=ldN;
 svL.onclick=function(){
-  db.l[edC.value]=nArea.value.split(/[
-,،]+/).map(function(x){return x.trim()}).filter(Boolean);
-  sv();drwS();
+  var arr=nArea.value.split(/[\n,،]+/).map(function(x){return x.trim()}).filter(Boolean);
+  db.l[edC.value]=arr;sv();
 };
 impZ.onclick=function(){
-  try{var obj=JSON.parse(zArea.value);Object.assign(db.s,obj);zArea.value="";sv();drwC();}catch(e){alert("⚠️ تأكد من صحة كود الجداول!");}
-};
-function drwBells(){
-  bellSettingsGrid.innerHTML=db.bells.map(function(b,idx){
-    return"<div style='background:#fff;padding:6px;border:1px solid #cbd5e1;border-radius:8px;font-size:11px'><b>"+b.name+"</b><div class='row' style='margin-top:4px'><input type='time' data-bi='"+idx+"' data-bf='s' value='"+b.s+"' style='padding:4px'><input type='time' data-bi='"+idx+"' data-bf='e' value='"+b.e+"' style='padding:4px'></div></div>";
-  }).join("");
-}
-svBells.onclick=function(){
-  bellSettingsGrid.querySelectorAll("input").forEach(function(el){
-    var idx=parseInt(el.getAttribute("data-bi"),10),f=el.getAttribute("data-bf");
-    db.bells[idx][f]=el.value;
-  });
-  updateLiveBell(true);sv();
+  try{var obj=JSON.parse(zArea.value);Object.assign(db.s,obj);sv();drwC();}catch(e){alert("⚠️ صيغة الكود غير صحيحة!");}
 };
 expBtn.onclick=function(){
-  var a=document.createElement("a");
-  a.href="data:application/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(db));
-  a.download="نسخة_جاد_الحق_"+today+".json";a.click();
+  var a=document.createElement("a");a.href="data:application/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(db));
+  a.download="gad_alhaaq_backup_"+today+".json";a.click();
 };
-impFile.onchange=function(e){
-  var f=e.target.files[0];if(!f)return;
-  var r=new FileReader();r.onload=function(){try{db=JSON.parse(r.result);sv();location.reload();}catch(err){alert("ملف غير صالح");}};r.readAsText(f);
+impFile.onchange=function(ev){
+  var f=ev.target.files[0];if(!f)return;
+  var r=new FileReader();r.onload=function(){try{db=JSON.parse(r.result);sv();location.reload();}catch(e){alert("ملف غير صالح!");}};r.readAsText(f);
 };
 
 // تبويب 5: التقرير + مؤشر الفصول غير المرصودة + كشف التسرب بين الحصص
 function drwRep(){
-  var dt=repDate.value,pNo=repP.value,totSt=0,totP=0,totA=0,totL=0,totE=0;
-  var statusHtml="",rowsHtml="",ranks=[],leaks=[];
+  var dt=repDate.value,pNo=repP.value,totP=0,totA=0,totL=0,totE=0;
+  var statusHtml="",rankArr=[],rowsHtml="<tr><th>الفصل</th><th>الإجمالي</th><th>حاضر</th><th>غائب</th><th>تأخر</th><th>إذن</th><th>أسماء الغائبين</th></tr>";
   C.forEach(function(c){
-    var rec=db.a[aKey(dt,c,pNo)],recorded=!!rec,ls=getStudents(c);
+    var k=aKey(dt,c,pNo),rec=db.a[k],recorded=!!rec&&Object.keys(rec).length>0;
     statusHtml+="<div class='card' style='background:"+(recorded?"#dcfce7;color:#166534;border:1px solid #86efac":"#fee2e2;color:#991b1b;border:1px solid #fca5a5")+"'>"+c+"<br>"+(recorded?"✔ مرصود":"✖ لم يُرصد")+"</div>";
-    var cp=0,ca=0,cl=0,ce=0,absNames=[];
+    var ls=getStudents(c),p=0,a=0,l=0,e=0,absNames=[];
     ls.forEach(function(n){
-      var st=(rec&&rec[n])||"p";
-      if(st==="p")cp++;else if(st==="a"){ca++;absNames.push(n);}else if(st==="l")cl++;else ce++;
-      var wasPresent=false,leakedAt=null;
-      for(var pi=1;pi<=7;pi++){
-        var pr=db.a[aKey(dt,c,pi)];
-        if(pr){
-          var pst=pr[n]||"p";
-          if(pst==="p"||pst==="l")wasPresent=true;
-          else if(pst==="a"&&wasPresent){leakedAt=pi;break;}
-        }
-      }
-      if(leakedAt)leaks.push({name:n,cls:c,p:leakedAt});
+      var s=(rec&&rec[n])||"p";
+      if(s==="p")p++;else if(s==="a"){a++;absNames.push(n);}else if(s==="l")l++;else e++;
     });
-    totSt+=ls.length;totP+=cp;totA+=ca;totL+=cl;totE+=ce;
-    var pct=ls.length?Math.round((cp/ls.length)*100):100;
-    ranks.push({c:c,pct:pct});
-    rowsHtml+="<tr><td><b>"+c+"</b></td><td>"+ls.length+"</td><td>"+cp+"</td><td style='color:#dc2626;font-weight:bold'>"+ca+"</td><td>"+cl+"</td><td>"+ce+"</td><td>"+pct+"%</td><td style='text-align:right'>"+(absNames.join("، ")||"—")+"</td></tr>";
+    totP+=p;totA+=a;totL+=l;totE+=e;
+    var pct=ls.length?Math.round((p+l)/ls.length*100):100;
+    rankArr.push({c:c,pct:pct});
+    rowsHtml+="<tr><td><b>"+c+"</b></td><td>"+ls.length+"</td><td>"+p+"</td><td style='color:#dc2626;font-weight:bold'>"+a+"</td><td>"+l+"</td><td>"+e+"</td><td>"+(absNames.join("، ")||"—")+"</td></tr>";
   });
   clsStatus.innerHTML=statusHtml;
-  if(leaks.length){
-    leakBox.innerHTML="<div class='alert-box'><b>🚨 تنبيه: حالات تسرب محتملة بين الحصص اليوم ("+leaks.length+"):</b><br>"+leaks.map(function(x){return"• الطالب <b>"+x.name+"</b> (فصل "+x.cls+") حضر في حصة سابقة ثم غاب في <b>ح"+x.p+"</b>"}).join("<br>")+"</div>";
-  }else{
-    leakBox.innerHTML="<div style='background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:7px 12px;color:#166534;font-size:12px;font-weight:bold'>✅ لا توجد حالات تسرب بين الحصص مسجلة اليوم.</div>";
-  }
-  repStat.innerHTML="<div class='card' style='background:#f1f5f9'>إجمالي المقيد: "+totSt+"</div><div class='card' style='background:#dcfce7;color:#166534'>حاضر: "+totP+"</div><div class='card' style='background:#fee2e2;color:#991b1b'>غائب: "+totA+"</div><div class='card' style='background:#fef3c7;color:#92400e'>تأخر: "+totL+"</div><div class='card' style='background:#e0f2fe;color:#075985'>إذن: "+totE+"</div>";
-  tblRep.innerHTML="<tr><th>الفصل</th><th>المقيد</th><th>حاضر</th><th>غائب</th><th>تأخر</th><th>إذن</th><th>النسبة</th><th>أسماء الغائبين</th></tr>"+rowsHtml;
-  ranks.sort(function(x,y){return y.pct-x.pct});
-  clsRank.innerHTML=ranks.map(function(r,idx){return"<div class='card' style='background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe'>#"+(idx+1)+" فصل "+r.c+" ("+r.pct+"%)</div>"}).join("");
+  repStat.innerHTML="<div class='card' style='background:#dcfce7;color:#166534'>إجمالي الحضور: "+totP+"</div><div class='card' style='background:#fee2e2;color:#991b1b'>إجمالي الغياب: "+totA+"</div><div class='card' style='background:#fef3c7;color:#92400e'>تأخر: "+totL+"</div><div class='card' style='background:#e0f2fe;color:#075985'>إذن: "+totE+"</div>";
+  tblRep.innerHTML=rowsHtml;
+
+  // ترتيب الفصول
+  rankArr.sort(function(x,y){return y.pct-x.pct});
+  clsRank.innerHTML=rankArr.map(function(r,idx){return"<div class='card' style='background:#f8fafc;border:1px solid #cbd5e1'>#"+(idx+1)+" فصل "+r.c+"<br><span style='color:#16a34a'>"+r.pct+"%</span></div>"}).join("");
+
+  // كشف التسرب بين الحصص (حاضر في حصة سابقة ثم غائب في حصة تالية نفس اليوم)
+  var leaks=[];
+  C.forEach(function(c){
+    var ls=getStudents(c);
+    ls.forEach(function(n){
+      var presentIn=null,absentIn=null;
+      P.forEach(function(p){
+        var rec=db.a[aKey(dt,c,p)];
+        if(rec&&rec[n]){
+          if((rec[n]==="p"||rec[n]==="l")&&!presentIn)presentIn=p;
+          if(rec[n]==="a"&&presentIn&&!absentIn)absentIn=p;
+        }
+      });
+      if(presentIn&&absentIn)leaks.push("• الطالب <b>"+n+"</b> (فصل <b>"+c+"</b>): حضر ح"+presentIn+" ثم غاب في ح"+absentIn);
+    });
+  });
+  leakBox.innerHTML=leaks.length
+    ?"<div class='alert-box'><b>🚨 تنبيه كشف التسرب بين الحصص اليوم ("+leaks.length+" حالة):</b><br>"+leaks.join("<br>")+"</div>"
+    :"<div style='background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:8px 12px;color:#166534;font-size:12px'>✅ <b>كشف التسرب اليومي:</b> لا توجد حالات تسرب مسجلة بين الحصص اليوم.</div>";
 }
 repDate.onchange=drwRep;repP.onchange=drwRep;
 
-// تبويب 6: الاحتياطي العادل (مساواة الأنصبة + الأقل أخذًا للاحتياطي شهريًا + استثناء المنتدبين + العبء اليومي)
+// تبويب 6: الاحتياطي الذكي (الترشيح التلقائي للأقل نصابًا + منع التكرار في نفس الحصة)
 var absentSet=new Set();
-function getMonthlySubCounts(ym){
-  var cnt={};T.forEach(function(t){cnt[t]=0;});
-  Object.keys(db.sub||{}).forEach(function(dt){
-    if(dt.startsWith(ym)){
-      var dayRec=db.sub[dt]||{};
-      Object.values(dayRec).forEach(function(subT){if(cnt[subT]!==undefined)cnt[subT]++;});
-    }
-  });
-  return cnt;
-}
-function getDailyLoad(teacher,day){
-  var cnt=0;
-  C.forEach(function(c){P.forEach(function(p){var it=db.s[c]&&db.s[c][day+"-"+p];if(it&&it.t===teacher)cnt++;});});
-  return cnt;
-}
 function drwSub(){
-  var day=subDay.value,dt=subDate.value,ym=dt.slice(0,7);
-  outDayLbl.textContent=day;
-  if(!db.out[day])db.out[day]=[];
-  var outList=db.out[day];
-
-  outChips.innerHTML=T.map(function(t){
-    var isOut=outList.indexOf(t)>-1;
-    return"<span class='chip "+(isOut?"out":"")+"' onclick='toggleOut(""+t+"")'>"+(isOut?"🚫 ":"")+t+"</span>";
-  }).join("");
-
-  tChips.innerHTML=T.map(function(t){
-    var isAbs=absentSet.has(t);
-    return"<span class='chip "+(isAbs?"abs":"")+"' onclick='toggleAbs(""+t+"")'>"+t+"</span>";
-  }).join("");
-
-  var monthlyCounts=getMonthlySubCounts(ym);
-  var h="<tr><th>الحصة</th><th>الفصل</th><th>المادة</th><th>المعلم الغائب</th><th>البديل المرشح (مرتب بالأقل احتياطيًا هذا الشهر)</th></tr>";
-  var vacant=0;
+  var dt=subDate.value,day=subDay.value;
   if(!db.sub[dt])db.sub[dt]={};
+  tChips.innerHTML=T.map(function(t){
+    var on=absentSet.has(t)?"abs":"";
+    return"<span class='chip "+on+"' onclick='toggleAbs(\""+t+"\")'>"+t+"</span>";
+  }).join("");
+  subHdr.textContent="جدول الاحتياطي الذكي ليوم "+day+" الموافق "+dt+" (مرتب بالأقل نصابًا)";
+  var absArr=Array.from(absentSet);
+  if(!absArr.length){tblSub.innerHTML="<tr><td>اختر معلمًا غائبًا من الأعلى لعرض الحصص الشاغرة والمرشحين تلقائيًا.</td></tr>";return;}
+
+  var loads={};T.forEach(function(t){loads[t]=getTeacherLoad(t);});
+  var h="<tr><th>الحصة</th><th>الفصل</th><th>المادة</th><th>المعلم الغائب</th><th>المرشح للاحتياطي (متاح في هذه الحصة)</th></tr>";
 
   P.forEach(function(p){
-    var busy=new Set(absentSet);
-    outList.forEach(function(ot){busy.add(ot);});
+    var busy=new Set(absArr);
     C.forEach(function(c){var it=db.s[c]&&db.s[c][day+"-"+p];if(it&&it.t)busy.add(it.t);});
-
-    // ترتيب المعلمين المتاحين بالعدالة المطلقة: الأقل احتياطيًا خلال الشهر، ثم الأقل حصصًا في نفس اليوم
-    var free=T.filter(function(t){return!busy.has(t)}).sort(function(a,b){
-      if(monthlyCounts[a]!==monthlyCounts[b])return monthlyCounts[a]-monthlyCounts[b];
-      return getDailyLoad(a,day)-getDailyLoad(b,day);
-    });
-    var usedInPeriod=new Set();
+    var free=T.filter(function(t){return!busy.has(t)}).sort(function(a,b){return loads[a]-loads[b]});
+    var autoUsed=new Set();
 
     C.forEach(function(c){
       var it=db.s[c]&&db.s[c][day+"-"+p];
-      if(it&&it.t&&absentSet.has(it.t)){
-        vacant++;
-        var savedVal=db.sub[dt][c+"-p"+p];
-        var pick=(savedVal && free.indexOf(savedVal)>-1)?savedVal:(free.find(function(f){return!usedInPeriod.has(f)})||"");
-        if(pick)usedInPeriod.add(pick);
-        var opts="<option value=''>— اختر البديل —</option>"+free.map(function(f){
-          return"<option value='"+f+"' "+(f===pick?"selected":"")+">"+f+" (احتياطي الشهر: "+monthlyCounts[f]+" | حصص اليوم: "+getDailyLoad(f,day)+")</option>";
+      if(it&&absArr.includes(it.t)){
+        var slotKey=p+"_"+c;
+        var savedPick=db.sub[dt][slotKey];
+        if(!savedPick){
+          savedPick=free.find(function(ft){return!autoUsed.has(ft)})||"";
+          if(savedPick){autoUsed.add(savedPick);db.sub[dt][slotKey]=savedPick;}
+        }
+        var opts="<option value=''>-- اختر بديلاً --</option>"+free.map(function(ft){
+          return"<option value='"+ft+"' "+(savedPick===ft?"selected":"")+">"+ft+" (نصاب: "+loads[ft]+")</option>";
         }).join("");
-        h+="<tr><td><b>ح"+p+"</b></td><td><b>"+c+"</b></td><td>"+it.sub+"</td><td style='color:#dc2626;font-weight:bold'>"+it.t+"</td><td><select class='sub-sel' data-p='"+p+"' data-c='"+c+"' onchange='chkDupSub(this)'>"+opts+"</select></td></tr>";
+        h+="<tr><td><b>ح"+p+"</b></td><td><b>"+c+"</b></td><td>"+it.s+"</td><td style='color:#dc2626;font-weight:bold'>"+it.t+"</td><td><select class='sub-sel' data-p='"+p+"' data-c='"+c+"' onchange='pickSub(this)'>"+opts+"</select></td></tr>";
       }
     });
   });
-  subHdr.textContent=vacant?("إجمالي الحصص الشاغرة اليوم ("+day+" - "+dt+"): "+vacant+" حصة"):"اختر المعلمين الغائبين لعرض الحصص الشاغرة وترشيح البديل العادل تلقائيًا";
-  tblSub.innerHTML=vacant?h:"";
-
-  // جدول عدالة الاحتياطي الشهري
-  var sortedStats=T.slice().sort(function(a,b){return monthlyCounts[b]-monthlyCounts[a];});
-  tblSubStats.innerHTML="<tr><th>م</th><th>اسم المعلم</th><th>إجمالي حصص الاحتياطي في شهر ("+ym+")</th><th>حالة الانتداب في ("+day+")</th></tr>"+
-    sortedStats.map(function(t,i){
-      var isOut=outList.indexOf(t)>-1;
-      return"<tr><td>"+(i+1)+"</td><td><b>"+t+"</b></td><td style='font-weight:bold;color:"+(monthlyCounts[t]>0?"#1e3a8a":"#64748b")+"'>"+monthlyCounts[t]+" حصة</td><td>"+(isOut?"<span style='color:#dc2626'>منتدب خارج المدرسة</span>":"متواجد")+"</td></tr>";
-    }).join("");
+  tblSub.innerHTML=h;
 }
 function toggleAbs(t){if(absentSet.has(t))absentSet.delete(t);else absentSet.add(t);drwSub();}
-function toggleOut(t){
-  var day=subDay.value;if(!db.out[day])db.out[day]=[];
-  var idx=db.out[day].indexOf(t);
-  if(idx>-1)db.out[day].splice(idx,1);else db.out[day].push(t);
-  drwSub();
+function pickSub(el){
+  var p=el.getAttribute("data-p"),c=el.getAttribute("data-c"),val=el.value,dt=subDate.value;
+  if(val){
+    var dup=false;
+    document.querySelectorAll(".sub-sel[data-p='"+p+"']").forEach(function(other){if(other!==el&&other.value===val)dup=true;});
+    if(dup){alert("⚠️ تنبيه: الأستاذ/ "+val+" مكلف بالفعل بحصة احتياطي أخرى في ح"+p+"!");el.value="";db.sub[dt][p+"_"+c]="";return;}
+  }
+  db.sub[dt][p+"_"+c]=val;
 }
-function chkDupSub(el){
-  var p=el.getAttribute("data-p"),v=el.value;if(!v)return;
-  document.querySelectorAll(".sub-sel[data-p='"+p+"']").forEach(function(o){
-    if(o!==el&&o.value===v){alert("⚠️ الأستاذ/ "+v+" مكلف بحصة احتياطي أخرى في ح"+p+"!");el.value="";}
-  });
-}
-subDay.onchange=drwSub;subDate.onchange=drwSub;
-svSub.onclick=function(){
-  var dt=subDate.value;db.sub[dt]={};
-  document.querySelectorAll(".sub-sel").forEach(function(el){
-    if(el.value)db.sub[dt][el.getAttribute("data-c")+"-p"+el.getAttribute("data-p")]=el.value;
-  });
-  sv();drwSub();
-};
+subDate.onchange=drwSub;subDay.onchange=drwSub;
+svSub.onclick=sv;
 waSub.onclick=function(){
-  var sels=document.querySelectorAll(".sub-sel");if(!sels.length)return alert("لا توجد حصص احتياطي لنسخها!");
-  var msg="📋 *جدول حصص الاحتياطي - مدرسة الشيخ جاد الحق الإعدادية بنين*
-📅 اليوم: *"+subDay.value+"* ("+subDate.value+")
-━━━━━━━━━━━━━━
-";
-  sels.forEach(function(el){msg+="🔹 ح("+el.getAttribute("data-p")+") | فصل ("+el.getAttribute("data-c")+") ⬅️ أ/ *"+(el.value||"غير محدد")+"*
-";});
-  msg+="━━━━━━━━━━━━━━
-يُعتمد،، مدير المدرسة / أ. ياسر عبد المحسن";
-  navigator.clipboard.writeText(msg).then(function(){toast("📱 تم نسخ جدول الاحتياطي للواتساب!")});
+  var sels=document.querySelectorAll(".sub-sel");if(!sels.length)return alert("لا توجد حصص احتياطي!");
+  var msg="📋 *جدول حصص الاحتياطي - مدرسة الشيخ جاد الحق الإعدادية بنين*\n📅 "+subDay.value+" ("+subDate.value+")\n━━━━━━━━━━━━━━\n";
+  sels.forEach(function(s){msg+="🔹 ح"+s.getAttribute("data-p")+" | فصل "+s.getAttribute("data-c")+" ⬅️ أ/ *"+(s.value||"غير محدد")+"*\n";});
+  msg+="━━━━━━━━━━━━━━\nمدير المدرسة / أ. ياسر عبد المحسن";
+  navigator.clipboard.writeText(msg).then(function(){toast("📲 تم نسخ جدول الاحتياطي للواتساب!")});
 };
 
-// تبويب 7: بحث وإنذارات + طباعة استمارة ملف الطالب والإنذار الرسمي
-function printStudentFile(name,cls,absDays,lateDays,absDates){
-  var med=db.med[name]||"لا توجد ملاحظات صحية مسجلة";
-  var beh=db.beh[name]||"منتظم سلوكيًا";
-  var warnTitle=absDays>=15?"إنذار نهائي بالفصل لتجاوز نسبة الغياب القانونية":(absDays>=10?"إنذار ثانٍ بالغياب المتكرر":(absDays>=5?"إنذار أول بالغياب المتكرر":"إفادة انتظام وحضور طالب"));
-  var w=window.open("","","width=650,height=750");
-  w.document.write("<html dir='rtl'><head><title>ملف الطالب - "+name+"</title><style>body{font-family:Tahoma,Arial;padding:24px;line-height:1.7}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #000;padding:8px;text-align:center}.box{border:2px solid #000;padding:14px;border-radius:8px;margin-top:14px}</style></head><body>"+
-    "<div style='display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px'><div><b>محافظة الدقهلية — مديرية التربية والتعليم</b><br><b>إدارة غرب المنصورة التعليمية</b><br><b>مدرسة جاد الحق علي جاد الحق الإعدادية بنين</b></div><div style='text-align:left'><b>التاريخ: "+today+"</b><br><b>شئون الطلاب والانضباط</b></div></div>"+
-    "<h2 style='text-align:center;text-decoration:underline'>استمارة متابعة طالب و"+warnTitle+"</h2>"+
-    "<table><tr><th>اسم الطالب</th><td><b>"+name+"</b></td><th>الفصل</th><td><b>"+cls+"</b></td></tr>"+
-    "<tr><th>إجمالي أيام الغياب</th><td style='color:#dc2626;font-weight:bold'>"+absDays+" يوم</td><th>مرات التأخر</th><td>"+lateDays+" مرة</td></tr>"+
-    "<tr><th>الحالة الصحية</th><td>"+med+"</td><th>الحالة السلوكية</th><td>"+beh+"</td></tr></table>"+
-    "<p><b>تواريخ الغياب المسجلة:</b> "+(absDates.length?absDates.join(" ، "):"لا يوجد غياب مسجل")+"</p>"+
-    "<div class='box'><b>نص الإخطار / الإنذار الرسمي لولي الأمر:</b><br>السيد ولي أمر الطالب المذكور أعلاه،، تحية طيبة وبعد..<br>نحيط سيادتكم علمًا بأن نجلكم قد تغيب عن المدرسة عدد <b>("+absDays+")</b> يومًا بدون عذر مقبول، لذا يرجى التفضل بالحضور إلى إدارة المدرسة لبيان أسباب الغياب حفاظًا على مستقبله الدراسي وتطبيقًا للائحة الانضباط المدرسي.</div>"+
-    "<div style='display:flex;justify-content:space-between;margin-top:40px;font-weight:bold'><div>مسئول شئون الطلاب<br>........................</div><div>وكيل المدرسة<br>........................</div><div>مدير المدرسة<br>أ. ياسر عبد المحسن</div></div>"+
-    "<script>window.print()<\/script></body></html>");
-}
-
+// تبويب 7: بحث وإنذارات
 function drwWarn(){
-  var q=(srchSt.value||"").trim(),rows="";
-  C.forEach(function(c){
-    getStudents(c).forEach(function(n){
-      if(q&&n.indexOf(q)===-1)return;
-      var absDatesSet=new Set(),lateCnt=0;
-      Object.keys(db.a).forEach(function(k){
-        var dt=k.split("_")[0];
-        if(k.indexOf("_"+c+"_")>-1||k.endsWith("_"+c)){
-          var st=db.a[k][n];
-          if(st==="a")absDatesSet.add(dt);
-          if(st==="l")lateCnt++;
-        }
-      });
-      var absDates=Array.from(absDatesSet).sort();
-      var abs=absDates.length;
-      var status=abs>=15?"🔴 إنذار نهائي":(abs>=10?"🟠 إنذار ثانٍ":(abs>=5?"🟡 إنذار أول":"🟢 منتظم"));
-      var datesStr=JSON.stringify(absDates).replace(/'/g,"&apos;");
-      rows+="<tr><td><b>"+n+"</b></td><td>"+c+"</td><td style='color:#dc2626;font-weight:bold'>"+abs+"</td><td>"+lateCnt+"</td><td>"+status+"</td><td><button class='btn np' style='background:#0f172a;padding:4px 8px;font-size:11px' onclick='printStudentFile(""+n+"",""+c+"","+abs+","+lateCnt+","+datesStr+")'>🖨️ ملف وإنذار</button></td></tr>";
+  var q=(srchSt.value||"").trim(),counts={};
+  Object.keys(db.a).forEach(function(k){
+    var parts=k.split("_"),c=parts[1],rec=db.a[k];
+    if(rec)Object.keys(rec).forEach(function(n){
+      if(rec[n]==="a"){var id=c+"|"+n;counts[id]=(counts[id]||0)+1;}
     });
   });
-  tblWarn.innerHTML="<tr><th>اسم الطالب</th><th>الفصل</th><th>أيام الغياب</th><th>مرات التأخر</th><th>حالة الإنذار</th><th class='np'>طباعة رسمية</th></tr>"+rows;
+  var h="<tr><th>اسم الطالب</th><th>الفصل</th><th>عدد حصص الغياب</th><th>حالة الإنذار</th></tr>";
+  C.forEach(function(c){
+    getStudents(c).forEach(function(n){
+      if(q&&!n.includes(q))return;
+      var cnt=counts[c+"|"+n]||0;
+      var st=cnt>=35?"🔴 إنذار فصل (تجاوز 15 يومًا)":cnt>=20?"🟠 إنذار ثانٍ":cnt>=10?"🟡 إنذار أول":"🟢 منتظم";
+      h+="<tr><td><b>"+n+"</b></td><td>"+c+"</td><td>"+cnt+"</td><td>"+st+"</td></tr>";
+    });
+  });
+  tblWarn.innerHTML=h;
 }
 srchSt.oninput=drwWarn;
 
@@ -486,42 +349,14 @@ function drwMaster(){
   tblMaster.innerHTML=h;
 }
 
-// تبويب 10: المؤشرات + لوحة شرف أوائل الانضباط
+// تبويب 10: المؤشرات
 function drwDash(){
-  var ym=repMon.value||today.slice(0,7);
   dashCards.innerHTML="<div class='card' style='background:#e0f2fe;color:#075985'>عدد الفصول: 11</div><div class='card' style='background:#dcfce7;color:#166534'>عدد المعلمين: "+T.length+"</div><div class='card' style='background:#fef3c7;color:#92400e'>الحصص اليومية: 7</div>";
-  
-  var honorHtml="",monRows="";
-  var dayAbs={0:0,1:0,2:0,3:0,4:0};
-
-  C.forEach(function(c){
-    var ls=getStudents(c),clsAbsTotal=0,honorStudents=[];
-    ls.forEach(function(n){
-      var stAbs=0,stLate=0;
-      Object.keys(db.a).forEach(function(k){
-        if(k.startsWith(ym) && (k.indexOf("_"+c+"_")>-1||k.endsWith("_"+c))){
-          var st=db.a[k][n];
-          if(st==="a"){
-            stAbs++;clsAbsTotal++;
-            var dObj=new Date(k.split("_")[0]);
-            if(dayAbs[dObj.getDay()]!==undefined)dayAbs[dObj.getDay()]++;
-          }
-          if(st==="l")stLate++;
-        }
-      });
-      if(stAbs===0 && stLate===0)honorStudents.push(n);
-    });
-    monRows+="<tr><td><b>"+c+"</b></td><td>"+ls.length+"</td><td>"+clsAbsTotal+"</td><td>"+honorStudents.length+"</td></tr>";
-    honorHtml+="<div class='card' style='background:#f0fdf4;border:1px solid #86efac;text-align:right'><b style='color:#166534'>🏅 فصل "+c+" ("+honorStudents.length+")</b><div style='font-weight:normal;font-size:11px;margin-top:4px;color:#1e293b'>"+(honorStudents.slice(0,5).join("، ")||"لا يوجد")+(honorStudents.length>5?" ...":"")+"</div></div>";
-  });
-
-  topHonorGrid.innerHTML=honorHtml;
-  tblMon.innerHTML="<tr><th>الفصل</th><th>عدد الطلاب</th><th>إجمالي حالات الغياب بالشهر</th><th>عدد المنضبطين (صفر غياب)</th></tr>"+monRows;
-  dayChart.innerHTML=D.map(function(d,i){return"<div class='card' style='background:#f8fafc;border:1px solid #cbd5e1'>"+d+"<br><span style='color:#dc2626'>"+dayAbs[i]+" حالة غياب</span></div>"}).join("");
+  tblMon.innerHTML="<tr><th>الفصل</th><th>عدد الطلاب</th><th>إجمالي سجلات الغياب</th></tr>"+C.map(function(c){return"<tr><td><b>"+c+"</b></td><td>"+getStudents(c).length+"</td><td>—</td></tr>"}).join("");
+  dayChart.innerHTML=D.map(function(d){return"<div class='card' style='background:#f8fafc;border:1px solid #cbd5e1'>"+d+"</div>"}).join("");
   tblVis.innerHTML="<tr><th>التاريخ</th><th>الزائر</th><th>القسم</th><th>التوصيات</th></tr>"+db.vis.map(function(v){return"<tr><td>"+v.dt+"</td><td>"+v.nm+"</td><td>"+v.dep+"</td><td>"+v.nt+"</td></tr>"}).join("");
-  tblTask.innerHTML="<tr><th>المعلم</th><th>التكليف الإداري</th></tr>"+T.map(function(t){return"<tr><td>"+t+"</td><td><input data-t='"+t+"' value='"+(db.tsk[t]||"")+"' placeholder='اكتب التكليف...'></td></tr>"}).join("");
+  tblTask.innerHTML="<tr><th>المعلم</th><th>التكليف الإداري</th></tr>"+T.slice(0,10).map(function(t){return"<tr><td>"+t+"</td><td><input data-t='"+t+"' value='"+(db.tsk[t]||"")+"' placeholder='اكتب التكليف...'></td></tr>"}).join("");
 }
-repMon.onchange=drwDash;
 addVis.onclick=function(){
   if(!visNm.value)return;
   db.vis.push({dt:visDt.value,nm:visNm.value,dep:visDep.value,nt:visNt.value});
@@ -532,14 +367,12 @@ svTask.onclick=function(){
   sv();
 };
 
-// تصدير CSV
+// تصدير CSV بسيط
 function exportTableCSV(tbl,fname){
-  var csv="﻿";
+  var csv="\uFEFF";
   tbl.querySelectorAll("tr").forEach(function(tr){
-    var row=[];tr.querySelectorAll("th,td").forEach(function(td){row.push('"'+td.innerText.replace(/
-/g," ").trim()+'"');});
-    csv+=row.join(",")+ "
-";
+    var row=[];tr.querySelectorAll("th,td").forEach(function(td){row.push('"'+td.innerText.replace(/\n/g," ").trim()+'"');});
+    csv+=row.join(",")+ "\n";
   });
   var a=document.createElement("a");a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(csv);a.download=fname;a.click();
 }
@@ -548,5 +381,5 @@ csvWarn.onclick=function(){exportTableCSV(tblWarn,"الإنذارات.csv")};
 csvMaster.onclick=function(){exportTableCSV(tblMaster,"الجدول_المجمع.csv")};
 csvMon.onclick=function(){exportTableCSV(tblMon,"التقرير_الشهري.csv")};
 
-updateLiveBell(true);drwS();pullCloud();
+drwS();pullCloud();
 </script></body></html>
