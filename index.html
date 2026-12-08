@@ -848,4 +848,59 @@ function drwMaster(){
   tblMaster.innerHTML=h;
 }
 drwMaster();
+// 1. زر الكشف الفوري عن المعلمين الفاضين الآن في الشريط العلوي
+(function(){
+  var bar=document.getElementById("liveBar");
+  if(bar&&!document.getElementById("freeNowBtn")){
+    var btn=document.createElement("button");
+    btn.id="freeNowBtn";
+    btn.textContent="👀 من فاضي الآن؟";
+    btn.style.cssText="background:#facc15;color:#0f172a;border:0;border-radius:8px;padding:4px 10px;font-weight:bold;cursor:pointer;font-size:12px";
+    btn.onclick=function(){
+      var now=new Date(),days=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],dName=days[now.getDay()];
+      var pNow=selP.value||"1";
+      var busy=new Set(Array.from(absentSet||[]));
+      C.forEach(function(c){var it=db.s[c]&&db.s[c][dName+"-"+pNow];if(it&&it.t)busy.add(it.t);});
+      var free=T.filter(function(t){return!busy.has(t)});
+      alert("🏫 المعلمون المتاحون (فاضين) يوم "+dName+" - الحصة "+pNow+" ("+free.length+" معلم):\n\n"+(free.join(" ، ")||"لا يوجد معلم متاح حاليًا"));
+    };
+    bar.appendChild(btn);
+  }
+})();
+
+// 2. تنبيه فوري عند وجود تضارب في جدول الفصول
+tblC.addEventListener("change",function(ev){
+  var el=ev.target;
+  if(el.getAttribute("data-f")!=="t"||!el.value)return;
+  var k=el.getAttribute("data-k"),t=el.value,curC=schC.value,clashC="";
+  C.forEach(function(c){if(c!==curC&&db.s[c]&&db.s[c][k]&&db.s[c][k].t===t)clashC=c;});
+  if(clashC){
+    alert("⚠️ تنبيه تضارب جدول:\nالأستاذ/ "+t+" مسجّل بالفعل في فصل ("+clashC+") في نفس اليوم والحصة ("+k+")!");
+    el.style.background="#fee2e2";
+  }else{
+    el.style.background="#f8fafc";
+  }
+});
+
+// 3. زر نسخ ملخص الموقف اليومي للواتساب في تبويب التقرير
+(function(){
+  var r5=document.querySelector("#t5 .row");
+  if(r5&&!document.getElementById("waRepBtn")){
+    var b=document.createElement("button");
+    b.id="waRepBtn";b.className="btn";b.style.background="#16a34a";b.textContent="📱 نسخ ملخص اليوم للواتساب";
+    b.onclick=function(){
+      var dt=repDate.value,pNo=repP.value,totSt=0,totA=0,unrec=[];
+      C.forEach(function(c){
+        var ls=getStudents(c);totSt+=ls.length;
+        var rec=db.a[aKey(dt,c,pNo)];
+        if(!rec||!Object.keys(rec).length)unrec.push(c);
+        ls.forEach(function(n){if(rec&&rec[n]==="a")totA++;});
+      });
+      var pct=totSt?Math.round((totSt-totA)/totSt*100):100;
+      var msg="🏫 *الموقف اليومي - مدرسة جاد الحق الإعدادية بنين*\n📅 التاريخ: "+dt+" | الحصة: "+pNo+"\n✅ نسبة الحضور العامة: *"+pct+"%*\n👥 إجمالي الطلاب: "+totSt+" | الغياب: "+totA+"\n📡 فصول لم ترصد بعد: "+(unrec.join("، ")||"تم رصد جميع الفصول ✔")+"\n━━━━━━━━━━━━━━\nمدير المدرسة / أ. ياسر عبد المحسن";
+      navigator.clipboard.writeText(msg).then(function(){toast("📲 تم نسخ الموقف اليومي للواتساب!")});
+    };
+    r5.appendChild(b);
+  }
+})();
 </script></body></html>
