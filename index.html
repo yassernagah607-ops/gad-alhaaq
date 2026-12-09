@@ -1180,4 +1180,125 @@ drwDash=function(){
   };
   drwEval();
 })();
+// 1. حفظ رقم هاتف ولي الأمر في تبويب 4
+(function(){
+  var t4=document.getElementById("t4");
+  if(t4&&!document.getElementById("phBox")){
+    if(!db.ph)db.ph={};
+    var d=document.createElement("div");d.id="phBox";d.className="row";
+    d.style.cssText="background:#f0fdf4;padding:10px;border-radius:8px;border:1px solid #86efac";
+    d.innerHTML="<b>📱 هاتف ولي الأمر:</b><input id='phSt' placeholder='اسم الطالب بالضبط...'><input id='phNum' placeholder='رقم الواتساب (مثال: 010xxxxxxxx)...'><button class='btn' id='svPhBtn'>💾 حفظ الرقم</button>";
+    t4.appendChild(d);
+    svPhBtn.onclick=function(){
+      var n=phSt.value.trim(),num=phNum.value.trim().replace(/\D/g,"");
+      if(!n||!num)return alert("أدخل اسم الطالب ورقم الهاتف!");
+      db.ph[n]=num;phSt.value=phNum.value="";sv();
+    };
+  }
+})();
+
+// 2. سجل المخالفات السلوكية + زر واتساب ولي الأمر في تبويب 7
+function sendParentWA(name,cls,cnt){
+  var raw=(db.ph&&db.ph[name])||prompt("أدخل رقم واتساب ولي أمر الطالب ("+name+"):","");
+  if(!raw)return;
+  var num=raw.replace(/\D/g,"");
+  if(num.startsWith("0"))num="2"+num;
+  if(!db.ph)db.ph={};db.ph[name]=raw;
+  var msg="🏫 *مدرسة جاد الحق علي جاد الحق الإعدادية بنين*\nالسيد ولي أمر الطالب / *"+name+"* (فصل *"+cls+"*)\nنحيط سيادتكم علمًا بأن إجمالي غياب نجلكم بلغ *("+cnt+") حصة*، يُرجى المتابعة والتواصل مع إدارة المدرسة.\nمدير المدرسة / أ. ياسر عبد المحسن";
+  window.open("https://wa.me"+num+"?text="+encodeURIComponent(msg),"_blank");
+}
+
+(function(){
+  var t7=document.getElementById("t7");
+  if(t7&&!document.getElementById("behBox")){
+    if(!Array.isArray(db.behList))db.behList=[];
+    var b=document.createElement("div");b.id="behBox";
+    b.style.cssText="margin-top:14px;padding-top:12px;border-top:2px dashed #cbd5e1;display:flex;flex-direction:column;gap:8px";
+    b.innerHTML="<div class='row'><b style='color:#991b1b'>⚖️ سجل المخالفات السلوكية ولائحة الانضباط:</b><input id='bSt' placeholder='اسم الطالب...'><input id='bCls' placeholder='الفصل (مثل 1/1)...' style='max-width:90px'><input id='bTyp' placeholder='نوع المخالفة...'><input id='bAct' placeholder='الإجراء المتخذ...'><button class='btn' style='background:#dc2626' id='addBeh'>+ تسجيل مخالفة</button></div><table id='tblBeh' style='table-layout:auto'></table>";
+    t7.appendChild(b);
+    window.drwBeh=function(){
+      tblBeh.innerHTML="<tr><th>التاريخ</th><th>الطالب</th><th>الفصل</th><th>المخالفة</th><th>الإجراء المتخذ</th></tr>"+db.behList.map(function(x){
+        return"<tr><td>"+x.dt+"</td><td><b>"+x.n+"</b></td><td>"+x.c+"</td><td>"+x.t+"</td><td>"+x.a+"</td></tr>";
+      }).join("");
+    };
+    addBeh.onclick=function(){
+      if(!bSt.value.trim())return alert("اكتب اسم الطالب!");
+      db.behList.push({dt:today,n:bSt.value.trim(),c:bCls.value.trim(),t:bTyp.value.trim(),a:bAct.value.trim()});
+      bSt.value=bCls.value=bTyp.value=bAct.value="";drwBeh();sv();
+    };
+    drwBeh();
+  }
+})();
+
+var _warnWithWA=drwWarn;
+drwWarn=function(){
+  _warnWithWA();
+  tblWarn.querySelectorAll("tr").forEach(function(tr,idx){
+    if(idx===0)return;
+    var tds=tr.querySelectorAll("td");
+    if(tds.length>=5){
+      var nm=tds[0].innerText.replace("🪪","").trim(),cl=tds[1].innerText.trim(),cnt=tds[2].innerText.trim();
+      var btn=document.createElement("button");
+      btn.className="btn";btn.textContent="💬 واتساب";
+      btn.style.cssText="background:#16a34a;padding:4px 8px;font-size:11px;margin-right:4px";
+      btn.onclick=function(){sendParentWA(nm,cl,cnt);};
+      tds[4].appendChild(btn);
+    }
+  });
+};
+
+// 3. لوحة الإذاعة المدرسية والأنشطة الصباحية في تبويب 8
+(function(){
+  var t8=document.getElementById("t8");
+  if(t8&&!document.getElementById("radBox")){
+    if(!db.rad)db.rad={};
+    var r=document.createElement("div");r.id="radBox";
+    r.style.cssText="margin-top:14px;padding-top:12px;border-top:2px dashed #cbd5e1;display:flex;flex-direction:column;gap:8px";
+    r.innerHTML="<div class='row'><b style='color:#1e3a8a'>🎙️ جدول الإذاعة المدرسية والأنشطة الصباحية:</b><button class='btn' id='svRad'>💾 حفظ جدول الإذاعة</button></div><table id='tblRad' style='table-layout:auto'></table>";
+    t8.appendChild(r);
+    var h="<tr><th>اليوم</th><th>المعلم المشرف</th><th>الفصل المسؤول</th><th>موضوع الإذاعة / التقييم</th></tr>";
+    D.forEach(function(d){
+      var it=db.rad[d]||{t:"",c:"",nt:""};
+      h+="<tr><th>"+d+"</th><td><select data-d='"+d+"' data-f='t'><option value=''>— اختر مشرفًا —</option>"+T.map(function(t){return"<option "+(it.t===t?"selected":"")+">"+t+"</option>"}).join("")+"</select></td><td><select data-d='"+d+"' data-f='c'><option value=''>— الفصل —</option>"+C.map(function(c){return"<option "+(it.c===c?"selected":"")+">"+c+"</option>"}).join("")+"</select></td><td><input data-d='"+d+"' data-f='nt' value='"+(it.nt||"")+"' placeholder='موضوع البرنامج أو التقييم...'></td></tr>";
+    });
+    tblRad.innerHTML=h;
+    svRad.onclick=function(){
+      tblRad.querySelectorAll("select,input").forEach(function(el){
+        var d=el.getAttribute("data-d"),f=el.getAttribute("data-f");
+        if(!db.rad[d])db.rad[d]={t:"",c:"",nt:""};
+        db.rad[d][f]=el.value;
+      });
+      sv();
+    };
+  }
+})();
+
+// 4. سجل العهدة والأدوات المدرسية والمعامل في تبويب 10
+(function(){
+  var t10=document.getElementById("t10");
+  if(t10&&!document.getElementById("invBox")){
+    if(!Array.isArray(db.inv))db.inv=[
+      {u:"معمل الحاسب الآلي",t:"هشام",st:"يعمل بكفاءة"},
+      {u:"معمل العلوم",t:"أسام محمود",st:"مكتمل العهدة"},
+      {u:"المكتبة المدرسية",t:"ريهام",st:"منظمة ومفهرسة"},
+      {u:"عهدة التربية الرياضية",t:"أحمد اسماعيل",st:"سليمة"}
+    ];
+    var v=document.createElement("div");v.id="invBox";
+    v.style.cssText="margin-top:14px;padding-top:12px;border-top:2px dashed #cbd5e1;display:flex;flex-direction:column;gap:8px";
+    v.innerHTML="<div class='row'><b style='color:#1e3a8a'>📦 سجل العهدة والأدوات المدرسية والمعامل:</b><input id='invU' placeholder='اسم المعمل / العهدة...'><input id='invT' placeholder='المسؤول عن العهدة...'><input id='invS' placeholder='الحالة والملاحظات...'><button class='btn' id='addInv'>+ إضافة عهدة</button><button class='btn' style='background:#0284c7' id='svInv'>💾 حفظ العهد</button></div><table id='tblInv' style='table-layout:auto'></table>";
+    t10.appendChild(v);
+    window.drwInv=function(){
+      tblInv.innerHTML="<tr><th>الوحدة / المعمل</th><th>المعلم المسؤول</th><th>حالة العهدة والملاحظات</th></tr>"+db.inv.map(function(x,i){
+        return"<tr><td><b>"+x.u+"</b></td><td>"+x.t+"</td><td><input value='"+x.st+"' onchange='db.inv["+i+"].st=this.value'></td></tr>";
+      }).join("");
+    };
+    addInv.onclick=function(){
+      if(!invU.value.trim())return;
+      db.inv.push({u:invU.value.trim(),t:invT.value.trim(),st:invS.value.trim()});
+      invU.value=invT.value=invS.value="";drwInv();sv();
+    };
+    svInv.onclick=sv;
+    drwInv();
+  }
+})();
 </script></body></html>
