@@ -983,4 +983,28 @@ drwWarn=function(){
   };
   drwTAtt();
 })();
+function syncAbsFromTAtt(dt){
+  var rec=(db.tatt&&db.tatt[dt])||{};
+  var hasSaved=Object.keys(rec).length>0;
+  if(hasSaved){
+    absentSet.clear();
+    T.forEach(function(t){if(rec[t]&&rec[t].st==="a")absentSet.add(t);});
+  }
+  var dObj=new Date(dt+"T12:00:00"),dMap={0:"الأحد",1:"الإثنين",2:"الثلاثاء",3:"الأربعاء",4:"الخميس"};
+  if(dMap[dObj.getDay()])subDay.value=dMap[dObj.getDay()];
+}
+
+var _origDrwSubSync=drwSub;
+drwSub=function(){
+  syncAbsFromTAtt(subDate.value);
+  _origDrwSubSync();
+};
+
+var _origSvTAtt=svTAtt.onclick;
+svTAtt.onclick=function(){
+  if(_origSvTAtt)_origSvTAtt();
+  subDate.value=tAttDt.value;
+  syncAbsFromTAtt(tAttDt.value);
+  toast("🔗 تم حفظ تمام المعلمين وربط الغائبين بجدول الاحتياطي تلقائيًا!");
+};
 </script></body></html>
