@@ -930,4 +930,57 @@ drwWarn=function(){
     }
   });
 };
+(function(){
+  var t8=document.getElementById("t8");
+  if(!t8||document.getElementById("tAttBox"))return;
+  if(!db.tatt)db.tatt={};
+  var box=document.createElement("div");
+  box.id="tAttBox";
+  box.style.cssText="margin-top:16px;padding-top:14px;border-top:2px dashed #cbd5e1;display:flex;flex-direction:column;gap:8px";
+  box.innerHTML="<div class='row'><b style='color:#1e3a8a;font-size:14px'>🕒 دفتر الحضور والتأخير الصباحي للمعلمين:</b><input type='date' id='tAttDt' value='"+today+"'><button class='btn' id='svTAtt'>💾 حفظ حضور المعلمين</button><button class='btn' style='background:#16a34a' id='waTAtt'>📱 نسخ ملخص المعلمين للواتساب</button></div><div id='tAttStat' class='grid'></div><table id='tblTAtt' style='table-layout:auto'></table>";
+  t8.appendChild(box);
+
+  function drwTAtt(){
+    var dt=tAttDt.value;
+    if(!db.tatt[dt])db.tatt[dt]={};
+    var p=0,l=0,a=0,e=0;
+    var h="<tr><th style='width:35px'>م</th><th>اسم المعلم</th><th>الحالة اليومية</th><th>وقت الحضور / ملاحظات</th></tr>";
+    T.forEach(function(t,i){
+      var rec=db.tatt[dt][t]||{st:"p",nt:""};
+      if(rec.st==="p")p++;else if(rec.st==="l")l++;else if(rec.st==="a")a++;else e++;
+      var opts="<option value='p' "+(rec.st==="p"?"selected":"")+">✔ حاضر في الموعد</option><option value='l' "+(rec.st==="l"?"selected":"")+">⏰ تأخير صباحي</option><option value='a' "+(rec.st==="a"?"selected":"")+">✖ غياب / إجازة</option><option value='e' "+(rec.st==="e"?"selected":"")+">🚪 إذن رسمي</option>";
+      var bg=rec.st==="a"?"#fee2e2":rec.st==="l"?"#fef3c7":rec.st==="e"?"#e0f2fe":"#fff";
+      h+="<tr style='background:"+bg+"'><td>"+(i+1)+"</td><td style='text-align:right;padding:4px 8px'><b>"+t+"</b></td><td><select data-t='"+t+"' class='tatt-st'>"+opts+"</select></td><td><input data-t='"+t+"' class='tatt-nt' value='"+(rec.nt||"")+"' placeholder='مثال: 7:55 ص أو سبب الغياب...'></td></tr>";
+    });
+    tAttStat.innerHTML="<div class='card' style='background:#dcfce7;color:#166534'>حاضر: "+p+"</div><div class='card' style='background:#fef3c7;color:#92400e'>تأخير: "+l+"</div><div class='card' style='background:#fee2e2;color:#991b1b'>غياب: "+a+"</div><div class='card' style='background:#e0f2fe;color:#075985'>إذن: "+e+"</div>";
+    tblTAtt.innerHTML=h;
+  }
+
+  tAttDt.onchange=drwTAtt;
+  svTAtt.onclick=function(){
+    var dt=tAttDt.value;
+    if(!db.tatt[dt])db.tatt[dt]={};
+    tblTAtt.querySelectorAll(".tatt-st").forEach(function(el){
+      var t=el.getAttribute("data-t");
+      if(!db.tatt[dt][t])db.tatt[dt][t]={st:"p",nt:""};
+      db.tatt[dt][t].st=el.value;
+    });
+    tblTAtt.querySelectorAll(".tatt-nt").forEach(function(el){
+      var t=el.getAttribute("data-t");
+      db.tatt[dt][t].nt=el.value;
+    });
+    drwTAtt();sv();
+  };
+
+  waTAtt.onclick=function(){
+    var dt=tAttDt.value,rec=db.tatt[dt]||{},abs=[],late=[];
+    T.forEach(function(t){
+      if(rec[t]&&rec[t].st==="a")abs.push(t+(rec[t].nt?" ("+rec[t].nt+")":""));
+      if(rec[t]&&rec[t].st==="l")late.push(t+(rec[t].nt?" ("+rec[t].nt+")":""));
+    });
+    var msg="🏫 *تمام هيئة التدريس - مدرسة جاد الحق الإعدادية بنين*\n📅 التاريخ: "+dt+"\n❌ الغياب/الإجازات ("+abs.length+"): "+(abs.join("، ")||"لا يوجد")+"\n⏰ التأخير الصباحي ("+late.length+"): "+(late.join("، ")||"لا يوجد")+"\n━━━━━━━━━━━━━━\nمدير المدرسة / أ. ياسر عبد المحسن";
+    navigator.clipboard.writeText(msg).then(function(){toast("📲 تم نسخ تمام المعلمين للواتساب!")});
+  };
+  drwTAtt();
+})();
 </script></body></html>
