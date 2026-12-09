@@ -1376,4 +1376,81 @@ function printMeetDoc(idx){
     drwMeet();
   }
 })();
+// 1. إفادة قيد طالب رسمية بضغطة زر في تبويب 7
+function printEnrollmentCert(name,cls){
+  var dest=prompt("الجهة الموجهة إليها إفادة القيد للطالب ("+name+"):","الهيئة العامة للتأمين الصحي");
+  if(!dest)return;
+  var grade=cls.startsWith("1/")?"الأول الإعدادي":cls.startsWith("2/")?"الثاني الإعدادي":"الإعدادي";
+  var w=window.open("","","width=700,height=780");
+  w.document.write("<html dir='rtl'><head><title>إفادة قيد طالب</title><style>body{font-family:Tahoma,Arial;padding:30px;line-height:2.1;color:#0f172a}.box{border:3px double #0f172a;padding:28px;border-radius:12px}.hdr{display:flex;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:12px;margin-bottom:22px;font-weight:bold;font-size:14px}.ttl{text-align:center;background:#f1f5f9;padding:8px;border:1px solid #94a3b8;font-size:20px;font-weight:900;margin:18px 0}.sign{display:flex;justify-content:space-between;margin-top:55px;font-weight:bold;text-align:center}@media print{button{display:none}}</style></head><body><div class='box'><div class='hdr'><div>محافظة الدقهلية<br>مديرية التربية والتعليم<br>إدارة غرب المنصورة التعليمية<br>مدرسة جاد الحق علي جاد الحق الإعدادية بنين</div><div style='text-align:left'>التاريخ: "+today+"<br>قسم شئون الطلبة</div></div><div class='ttl'>📜 إفادة قيد طالب بالمدرسة</div><p>تشهد إدارة <b>مدرسة جاد الحق علي جاد الحق الإعدادية بنين</b> بأن الطالب / <b>"+name+"</b></p><p>مقيد بسجلات المدرسة بالصف <b>"+grade+"</b> — فصل <b>("+cls+")</b> للعام الدراسي <b>2026 / 2027 م</b>، وهو مستمر بالدراسة ومنتظم بالحضور حتى تاريخ تحرير هذه الإفادة.</p><p>وقد أُعطيت له هذه الإفادة بناءً على طلب ولي أمره لتقديمها إلى: <b>("+dest+")</b> دون أدنى مسئولية على المدرسة في غير هذا الغرض.</p><p style='text-align:center;font-weight:bold;margin-top:20px'>وتفضلوا بقبول فائق الاحترام،،،</p><div class='sign'><div>شئون الطلبة<br><br>......................</div><div>خاتم شعار الجمهورية<br><br>( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</div><div>مدير المدرسة<br><br>أ. ياسر عبد المحسن</div></div></div><br><center><button onclick='window.print()' style='padding:10px 25px;font-size:15px;font-weight:bold;cursor:pointer'>🖨️ طباعة إفادة القيد الآن</button></center><script>window.print()<\/script></body></html>");
+}
+
+var _warnWithCert=drwWarn;
+drwWarn=function(){
+  _warnWithCert();
+  tblWarn.querySelectorAll("tr").forEach(function(tr,idx){
+    if(idx===0)return;
+    var tds=tr.querySelectorAll("td");
+    if(tds.length>=5){
+      var nm=tds[0].innerText.replace("🪪","").trim(),cl=tds[1].innerText.trim();
+      var btn=document.createElement("button");
+      btn.className="btn";btn.textContent="📜 إفادة قيد";
+      btn.style.cssText="background:#0284c7;padding:4px 8px;font-size:11px;margin-right:4px";
+      btn.onclick=function(){printEnrollmentCert(nm,cl);};
+      tds[4].appendChild(btn);
+    }
+  });
+};
+
+// 2. سجل الصيانة والأعطال والنظافة اليومية في تبويب 8
+function printMaintMemo(idx){
+  var m=db.maint[idx];if(!m)return;
+  var w=window.open("","","width=680,height=720");
+  w.document.write("<html dir='rtl'><head><title>مذكرة صيانة</title><style>body{font-family:Tahoma,Arial;padding:30px;line-height:2}.box{border:3px double #0f172a;padding:25px;border-radius:12px}.hdr{text-align:center;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:20px;font-weight:bold}@media print{button{display:none}}</style></head><body><div class='box'><div class='hdr'>مديرية التربية والتعليم بالدقهلية | إدارة غرب المنصورة<br>مدرسة جاد الحق علي جاد الحق الإعدادية بنين<br><h3>🛠️ مذكرة طلب صيانة / متابعة مرافق</h3></div><p><b>السيد الأستاذ / مدير إدارة غرب المنصورة التعليمية (قسم الصيانة والمباني)</b></p><p>تحية طيبة وبعد،،</p><p>نحيط سيادتكم علمًا بوجود عطل / احتياج صيانة بالمدرسة بتاريخ <b>"+m.dt+"</b> وفقًا للبيان التالي:</p><p><b>المكان / الفصل:</b> "+m.loc+"<br><b>وصف العطل / الملاحظة:</b> "+m.dsc+"<br><b>الحالة الحالية:</b> "+m.st+"</p><p>برجاء التكرم باتخاذ اللازم نحو الإصلاح حرصًا على سلامة الطلاب وانتظام العملية التعليمية.</p><br><div style='text-align:left;font-weight:bold;margin-top:40px'>مدير المدرسة<br><br>أ. ياسر عبد المحسن</div></div><br><center><button onclick='window.print()' style='padding:10px 25px;font-weight:bold;cursor:pointer'>🖨️ طباعة المذكرة</button></center><script>window.print()<\/script></body></html>");
+}
+
+(function(){
+  var t8=document.getElementById("t8");
+  if(t8&&!document.getElementById("maintBox")){
+    if(!Array.isArray(db.maint))db.maint=[];
+    var b=document.createElement("div");b.id="maintBox";
+    b.style.cssText="margin-top:14px;padding-top:12px;border-top:2px dashed #cbd5e1;display:flex;flex-direction:column;gap:8px";
+    b.innerHTML="<div class='row'><b style='color:#b45309'>🛠️ سجل الصيانة والأعطال والنظافة اليومية:</b><input id='mLoc' placeholder='المكان (مثلاً: فصل 1/2 - دورة المياه)...'><input id='mDsc' placeholder='وصف العطل أو حالة النظافة...'><select id='mSt' style='max-width:140px'><option>قيد المتابعة</option><option>عاجل للإدارة</option><option>تم الإصلاح ✔</option></select><button class='btn' style='background:#d97706' id='addMaint'>+ تسجيل</button></div><table id='tblMaint' style='table-layout:auto'></table>";
+    t8.appendChild(b);
+    window.drwMaint=function(){
+      tblMaint.innerHTML="<tr><th>التاريخ</th><th>المكان</th><th>الوصف</th><th>الحالة</th><th>إجراء</th></tr>"+db.maint.map(function(x,i){
+        return"<tr><td>"+x.dt+"</td><td><b>"+x.loc+"</b></td><td>"+x.dsc+"</td><td>"+x.st+"</td><td><button class='btn' style='background:#0f172a;padding:4px 8px;font-size:11px' onclick='printMaintMemo("+i+")'>🖨️ مذكرة صيانة</button></td></tr>";
+      }).join("");
+    };
+    addMaint.onclick=function(){
+      if(!mLoc.value.trim()||!mDsc.value.trim())return alert("أدخل المكان والوصف!");
+      db.maint.push({dt:today,loc:mLoc.value.trim(),dsc:mDsc.value.trim(),st:mSt.value});
+      mLoc.value=mDsc.value="";drwMaint();sv();
+    };
+    drwMaint();
+  }
+})();
+
+// 3. مفكرة المهام والتكليفات العاجلة لمدير المدرسة في تبويب 10
+(function(){
+  var t10=document.getElementById("t10");
+  if(t10&&!document.getElementById("dirTodoBox")){
+    if(!Array.isArray(db.dtodo))db.dtodo=[];
+    var d=document.createElement("div");d.id="dirTodoBox";
+    d.style.cssText="margin-top:14px;padding-top:12px;border-top:2px dashed #cbd5e1;display:flex;flex-direction:column;gap:8px";
+    d.innerHTML="<div class='row'><b style='color:#0f172a'>📌 مفكرة المهام والتكليفات العاجلة لمدير المدرسة:</b><input id='tdTxt' placeholder='اكتب المهمة أو النشرة المطلوب متابعتها...'><button class='btn' style='background:#1e3a8a' id='addTd'>+ إضافة مهمة</button></div><div id='tdList' style='display:flex;flex-direction:column;gap:6px'></div>";
+    t10.appendChild(d);
+    window.drwTd=function(){
+      tdList.innerHTML=db.dtodo.map(function(x,i){
+        return"<div class='st' style='background:"+(x.dn?"#f0fdf4":"#fffbeb")+"'><span>"+(x.dn?"✅ <del>"+x.t+"</del>":"⏳ <b>"+x.t+"</b>")+" <small style='color:#64748b'>("+x.dt+")</small></span><div><button class='btn' style='padding:4px 8px;font-size:11px' onclick='db.dtodo["+i+"].dn=!db.dtodo["+i+"].dn;drwTd();sv()'>"+(x.dn?"تراجع":"✔ تم الإنجاز")+"</button> <button class='btn' style='background:#dc2626;padding:4px 8px;font-size:11px' onclick='db.dtodo.splice("+i+",1);drwTd();sv()'>🗑️</button></div></div>";
+      }).join("");
+    };
+    addTd.onclick=function(){
+      if(!tdTxt.value.trim())return;
+      db.dtodo.push({dt:today,t:tdTxt.value.trim(),dn:false});
+      tdTxt.value="";drwTd();sv();
+    };
+    drwTd();
+  }
+})();
 </script></body></html>
