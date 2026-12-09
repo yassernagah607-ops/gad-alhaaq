@@ -1301,4 +1301,79 @@ drwWarn=function(){
     drwInv();
   }
 })();
+// 1. لوحة الإعلانات والتوجيهات اليومية في الواجهة الرئيسية + التحكم بها من تبويب 4
+(function(){
+  var t1=document.getElementById("t1");
+  if(t1&&!document.getElementById("annBar")){
+    var bar=document.createElement("div");bar.id="annBar";
+    bar.style.cssText="background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:8px 12px;border-radius:8px;font-weight:bold;font-size:12.5px;display:flex;align-items:center;gap:6px";
+    bar.innerHTML="📢 <b>توجيه إداري:</b> <span id='annTxt'>"+(db.ann||"مرحبًا بالسادة المعلمين، يُرجى الالتزام برصد الغياب في أول 5 دقائق من الحصة.")+"</span>";
+    t1.insertBefore(bar,t1.firstChild);
+  }
+  var t4=document.getElementById("t4");
+  if(t4&&!document.getElementById("annEditBox")){
+    var ed=document.createElement("div");ed.id="annEditBox";ed.className="row";
+    ed.style.cssText="background:#fffbeb;padding:10px;border-radius:8px;border:1px solid #fcd34d";
+    ed.innerHTML="<b>📢 تحديث شريط الإعلانات للمعلمين:</b><input id='annInp' value='"+(db.ann||"")+"' placeholder='اكتب التوجيه أو الإعلان اليومي هنا...'><button class='btn' style='background:#d97706' id='svAnnBtn'>💾 نشر الإعلان</button>";
+    t4.appendChild(ed);
+    svAnnBtn.onclick=function(){
+      db.ann=annInp.value.trim();
+      if(document.getElementById("annTxt"))annTxt.textContent=db.ann||"لا توجد إعلانات حالية.";
+      sv();
+    };
+  }
+})();
+
+// 2. دفتر الأمن والزوار الخارجيين (دفتر البوابة) في تبويب 8
+(function(){
+  var t8=document.getElementById("t8");
+  if(t8&&!document.getElementById("gateBox")){
+    if(!Array.isArray(db.gate))db.gate=[];
+    var g=document.createElement("div");g.id="gateBox";
+    g.style.cssText="margin-top:14px;padding-top:12px;border-top:2px dashed #cbd5e1;display:flex;flex-direction:column;gap:8px";
+    g.innerHTML="<div class='row'><b style='color:#0f172a'>🛡️ دفتر الأمن والزوار الخارجيين (البوابة):</b><input id='gNm' placeholder='اسم الزائر / ولي الأمر...'><input id='gId' placeholder='الصفة / الرقم القومي...'><input id='gTm' type='time' style='max-width:110px'><input id='gRsn' placeholder='الغرض من الزيارة والجهة...'><button class='btn' style='background:#0f172a' id='addGate'>+ تسجيل دخول</button></div><table id='tblGate' style='table-layout:auto'></table>";
+    t8.appendChild(g);
+    window.drwGate=function(){
+      tblGate.innerHTML="<tr><th>التاريخ</th><th>اسم الزائر</th><th>الصفة / الهوية</th><th>وقت الدخول</th><th>الغرض من الزيارة</th></tr>"+db.gate.slice(-20).reverse().map(function(x){
+        return"<tr><td>"+x.dt+"</td><td><b>"+x.nm+"</b></td><td>"+x.id+"</td><td>"+x.tm+"</td><td>"+x.rsn+"</td></tr>";
+      }).join("");
+    };
+    addGate.onclick=function(){
+      if(!gNm.value.trim())return alert("اكتب اسم الزائر!");
+      var nowTm=gTm.value||new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+      db.gate.push({dt:today,nm:gNm.value.trim(),id:gId.value.trim(),tm:nowTm,rsn:gRsn.value.trim()});
+      gNm.value=gId.value=gRsn.value="";drwGate();sv();
+    };
+    drwGate();
+  }
+})();
+
+// 3. سجل اجتماعات مجلس الأمناء وهيئة التدريس + طباعة محضر رسمي في تبويب 10
+function printMeetDoc(idx){
+  var m=db.meets[idx];if(!m)return;
+  var w=window.open("","","width=700,height=750");
+  w.document.write("<html dir='rtl'><head><title>محضر اجتماع</title><style>body{font-family:Tahoma,Arial;padding:30px;line-height:2}.box{border:3px double #0f172a;padding:25px;border-radius:12px}.hdr{text-align:center;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:20px;font-weight:bold}@media print{button{display:none}}</style></head><body><div class='box'><div class='hdr'>مديرية التربية والتعليم بالدقهلية | إدارة غرب المنصورة<br>مدرسة جاد الحق علي جاد الحق الإعدادية بنين<br><h3>📋 محضر اجتماع ("+m.tp+")</h3></div><p><b>تاريخ الاجتماع:</b> "+m.dt+" | <b>الحضور:</b> "+m.att+"</p><hr><p><b>أهم القرارات والتوصيات:</b><br>"+m.dec.replace(/\n/g,"<br>")+"</p><br><div style='display:flex;justify-content:space-between;font-weight:bold;margin-top:40px'><div>أمين سر الاجتماع<br><br>......................</div><div>مدير المدرسة<br><br>أ. ياسر عبد المحسن</div></div></div><br><center><button onclick='window.print()' style='padding:10px 25px;font-weight:bold;cursor:pointer'>🖨️ طباعة المحضر</button></center><script>window.print()<\/script></body></html>");
+}
+
+(function(){
+  var t10=document.getElementById("t10");
+  if(t10&&!document.getElementById("meetBox")){
+    if(!Array.isArray(db.meets))db.meets=[];
+    var m=document.createElement("div");m.id="meetBox";
+    m.style.cssText="margin-top:14px;padding-top:12px;border-top:2px dashed #cbd5e1;display:flex;flex-direction:column;gap:8px";
+    m.innerHTML="<div class='row'><b style='color:#1e3a8a'>🤝 سجل اجتماعات مجلس الأمناء وهيئة التدريس:</b><input type='date' id='mDt' value='"+today+"'><select id='mTp'><option>اجتماع هيئة التدريس</option><option>مجلس الأمناء والآباء</option><option>لجنة الحماية المدرسية</option><option>اجتماع الإشراف والنظام</option></select><input id='mAtt' placeholder='الحضور (مثال: جميع أعضاء هيئة التدريس)...'><input id='mDec' placeholder='أهم القرارات والتوصيات...'><button class='btn' id='addMeet'>+ حفظ المحضر</button></div><table id='tblMeet' style='table-layout:auto'></table>";
+    t10.appendChild(m);
+    window.drwMeet=function(){
+      tblMeet.innerHTML="<tr><th>التاريخ</th><th>نوع الاجتماع</th><th>الحضور</th><th>أهم القرارات</th><th>طباعة</th></tr>"+db.meets.map(function(x,i){
+        return"<tr><td>"+x.dt+"</td><td><b>"+x.tp+"</b></td><td>"+x.att+"</td><td>"+x.dec+"</td><td><button class='btn' style='background:#0f172a;padding:4px 8px;font-size:11px' onclick='printMeetDoc("+i+")'>🖨️ محضر</button></td></tr>";
+      }).join("");
+    };
+    addMeet.onclick=function(){
+      if(!mDec.value.trim())return alert("اكتب قرارات الاجتماع!");
+      db.meets.push({dt:mDt.value,tp:mTp.value,att:mAtt.value.trim(),dec:mDec.value.trim()});
+      mAtt.value=mDec.value="";drwMeet();sv();
+    };
+    drwMeet();
+  }
+})();
 </script></body></html>
