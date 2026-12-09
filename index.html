@@ -903,4 +903,31 @@ tblC.addEventListener("change",function(ev){
     r5.appendChild(b);
   }
 })();
+function printParentSummon(name,cls,absCnt,warnTxt){
+  var appt=prompt("حدد موعد حضور ولي الأمر للطالب ("+name+"):","غدًا الساعة 9:00 صباحًا بمكتب مدير المدرسة");
+  if(!appt)return;
+  var w=window.open("","","width=680,height=750");
+  w.document.write("<html dir='rtl'><head><title>استدعاء ولي أمر</title><style>body{font-family:Tahoma,Arial;padding:30px;line-height:2;color:#0f172a}.box{border:3px double #0f172a;padding:25px;border-radius:12px}.hdr{display:flex;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:20px;font-weight:bold;font-size:14px}.ttl{text-align:center;background:#f1f5f9;padding:8px;border:1px solid #94a3b8;font-size:18px;font-weight:900;margin:15px 0}.sign{display:flex;justify-content:space-between;margin-top:45px;font-weight:bold;text-align:center}@media print{button{display:none}}</style></head><body><div class='box'><div class='hdr'><div>محافظة الدقهلية<br>مديرية التربية والتعليم<br>إدارة غرب المنصورة التعليمية<br>مدرسة جاد الحق علي جاد الحق الإعدادية بنين</div><div style='text-align:left'>التاريخ: "+today+"<br>شئون الطلاب والانضباط</div></div><div class='ttl'>📄 إخطار واستدعاء ولي أمر طالب</div><p>السيد الفاضل ولي أمر الطالب / <b>"+name+"</b> المقيد بالصف / <b>"+cls+"</b></p><p>تحية طيبة وبعد،،</p><p>نحيط سيادتكم علمًا بأن نجلكم قد تكرر غيابه عن المدرسة دون عذر مقبول، حيث بلغ إجمالي رصيد غيابه المسجل بالمنظومة <b>("+absCnt+") حصة دراسية</b>، وحالته الحالية: <b>("+warnTxt+")</b>.</p><p>وحرصًا من إدارة المدرسة على مصلحة الطالب ومستقبله الدراسي، يُرجى من سيادتكم التكرم بالحضور إلى مقر المدرسة في تمام: <b>"+appt+"</b> لمناقشة أسباب الغياب واتخاذ اللازم قانونًا.</p><p style='text-align:center;font-weight:bold;margin-top:15px'>وتفضلوا بقبول فائق الاحترام والتقدير،،،</p><div class='sign'><div>الأخصائي الاجتماعي<br><br>......................</div><div>وكيل شئون الطلاب<br><br>......................</div><div>مدير المدرسة<br><br>أ. ياسر عبد المحسن</div></div></div><br><center><button onclick='window.print()' style='padding:10px 25px;font-size:15px;font-weight:bold;cursor:pointer'>🖨️ طباعة الاستدعاء الآن</button></center><script>window.print()<\/script></body></html>");
+}
+
+var _oldWarnFn=drwWarn;
+drwWarn=function(){
+  _oldWarnFn();
+  tblWarn.querySelectorAll("tr").forEach(function(tr,idx){
+    if(idx===0){
+      var th=document.createElement("th");th.textContent="إجراء إداري";tr.appendChild(th);
+      return;
+    }
+    var tds=tr.querySelectorAll("td");
+    if(tds.length>=4){
+      var nm=tds[0].innerText.replace("🪪","").trim();
+      var cl=tds[1].innerText.trim();
+      var cnt=tds[2].innerText.trim();
+      var st=tds[3].innerText.trim();
+      var td=document.createElement("td");
+      td.innerHTML="<button class='btn' style='background:#0f172a;padding:4px 8px;font-size:11px' onclick='printParentSummon(\""+nm+"\",\""+cl+"\",\""+cnt+"\",\""+st+"\")'>📄 استدعاء ولي أمر</button>";
+      tr.appendChild(td);
+    }
+  });
+};
 </script></body></html>
