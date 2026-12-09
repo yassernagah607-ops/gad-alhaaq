@@ -1453,4 +1453,15 @@ function printMaintMemo(idx){
     drwTd();
   }
 })();
+function printEnrollmentCert(name,cls){
+  var dest=prompt("الجهة الموجهة إليها إفادة القيد للطالب ("+name+"):","الهيئة العامة للتأمين الصحي");
+  if(!dest)return;
+  var grade=cls.startsWith("1/")?"الأول الإعدادي":cls.startsWith("2/")?"الثاني الإعدادي":"الإعدادي";
+  var certHTML="<div class='box'><div class='hdr'><div>إدارة غرب المنصورة التعليمية<br><b>مدرسة الشيخ جاد الحق الإعدادية بنين</b></div><div style='text-align:left'>التاريخ: "+today+"<br>قسم شئون الطلبة</div></div><div class='ttl'>📜 إفادة قيد طالب بالمدرسة</div><p>تشهد إدارة <b>مدرسة الشيخ جاد الحق الإعدادية بنين</b> بأن الطالب / <b>"+name+"</b> مقيد بسجلات المدرسة بالصف <b>"+grade+"</b> — فصل <b>("+cls+")</b> للعام الدراسي <b>2026 / 2027 م</b>، وهو مستمر بالدراسة ومنتظم بالحضور حتى تاريخ تحرير هذه الإفادة.</p><p>وقد أُعطيت له هذه الإفادة بناءً على طلب ولي أمره لتقديمها إلى: <b>("+dest+")</b> دون أدنى مسئولية على المدرسة في غير هذا الغرض. <b>وتفضلوا بقبول فائق الاحترام،،،</b></p><div class='sign'><div>شئون الطلبة<br><br>....................</div><div><br><br>&nbsp;</div><div>مدير المدرسة<br><br>أ. ياسر عبد المحسن</div></div></div>";
+  var w=window.open("","","width=750,height=850");
+  w.document.write("<html dir='rtl'><head><title>إفادة قيد طالب</title><style>@page{size:A4;margin:8mm}body{font-family:Tahoma,Arial;margin:0;padding:8px;color:#0f172a;font-size:11.5px;line-height:1.6}.box{border:2px double #0f172a;padding:14px 18px;border-radius:10px}.hdr{display:flex;justify-content:space-between;border-bottom:1.5px solid #0f172a;padding-bottom:6px;margin-bottom:8px;font-size:11.5px;line-height:1.45}.ttl{text-align:center;background:#f1f5f9;padding:4px;border:1px solid #94a3b8;font-size:14px;font-weight:900;margin:6px 0 8px}p{margin:5px 0}.sign{display:flex;justify-content:space-between;margin-top:20px;font-weight:bold;text-align:center;font-size:11.5px}.cut{border-top:1.5px dashed #64748b;margin:14px 0;text-align:center;font-size:10px;color:#64748b}@media print{.np{display:none}}</style></head><body>"+certHTML+"<div class='cut'>✂ ------------------------------------------------ قص من هنا ------------------------------------------------ ✂</div>"+certHTML+"<div class='np' style='text-align:center;margin-top:8px'><button onclick='window.print()' style='padding:8px 20px;font-weight:bold;cursor:pointer'>🖨️ طباعة الإفادتين الآن</button></div></body></html>");
+  w.document.close();
+  w.focus();
+  setTimeout(function(){w.print();},300);
+}
 </script></body></html>
