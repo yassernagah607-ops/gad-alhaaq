@@ -1594,4 +1594,5 @@ function printTransferDoc(name,cls){
       if(!socNm.value.trim())return alert("اكتب اسم الطالب!");
       var phVal=socPh.value.trim();
 if(phVal){if(!db.ph)db.ph={};db.ph[socNm.value.trim()]=phVal;}db.soc.push({n:socNm.value.trim(),c:socCls.value.trim(),ph:phVal,t:socTp.value,nt:socNt.value.trim()});socNm.value=socCls.value=socPh.value=socNt.value="";drwSoc();sv();};drwSoc();}})();
+(function(){var t7=document.getElementById("t7");if(t7&&!document.getElementById("schSt")){var b=document.createElement("div");b.id="schSt";b.style.cssText="background:#eff6ff;border:1px solid #93c5fd;border-radius:10px;padding:10px;font-weight:bold;color:#1e3a8a";t7.insertBefore(b,t7.children[1]);var g1=0,g2=0;C.forEach(function(c){var n=getStudents(c).length;if(c.startsWith("1/"))g1+=n;else g2+=n;});b.textContent="📊 إحصائية القيد العام بالمدرسة: الصف الأول ("+g1+" طالب) | الصف الثاني ("+g2+" طالب) | الإجمالي العام ("+(g1+g2)+" طالب)";}})();
 </script></body></html>
