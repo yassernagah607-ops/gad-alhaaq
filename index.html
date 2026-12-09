@@ -1059,4 +1059,46 @@ drwSub=function(){
     return"<div class='card' style='background:#f8fafc;border:1px solid #cbd5e1;font-size:11px'>"+t+"<br><span style='color:#d97706'>احتياطي: "+bal[t]+"</span></div>";
   }).join("")+"</div>";
 };
+var _oldDrwSubFilter=drwSub;
+drwSub=function(){
+  if(typeof syncAbsFromTAtt==="function")syncAbsFromTAtt(subDate.value);
+  var dt=subDate.value,day=subDay.value;
+  if(!db.sub[dt])db.sub[dt]={};
+  tChips.innerHTML=T.map(function(t){return"<span class='chip "+(absentSet.has(t)?"abs":"")+"' onclick='toggleAbs(\""+t+"\")'>"+t+"</span>"}).join("");
+  subHdr.textContent="جدول الاحتياطي الذكي ليوم "+day+" الموافق "+dt+" (المتواجدون بالمدرسة اليوم فقط: 2 ثم 3 ثم 4...)";
+  var bal={},dLoad={};
+  T.forEach(function(t){bal[t]=getSubBalance(t);dLoad[t]=getDailyLoad(t,day);});
+  var absArr=Array.from(absentSet);
+  if(!absArr.length){
+    tblSub.innerHTML="<tr><td>اختر معلمًا غائبًا من الأعلى لعرض الحصص الشاغرة والمرشحين تلقائيًا.</td></tr>";
+  }else{
+    var h="<tr><th>الحصة</th><th>الفصل</th><th>المادة</th><th>المعلم الغائب</th><th>المرشح للاحتياطي (المتواجدون اليوم فقط)</th></tr>";
+    P.forEach(function(p){
+      var busy=new Set(absArr);
+      C.forEach(function(c){var it=db.s[c]&&db.s[c][day+"-"+p];if(it&&it.t)busy.add(it.t);});
+      var free=T.filter(function(t){return!busy.has(t)&&dLoad[t]>0}).sort(function(a,b){
+        if(dLoad[a]!==dLoad[b])return dLoad[a]-dLoad[b];
+        return bal[a]-bal[b];
+      });
+      var used=new Set();
+      C.forEach(function(c){
+        var it=db.s[c]&&db.s[c][day+"-"+p];
+        if(it&&absArr.includes(it.t)){
+          var k=p+"_"+c,pick=db.sub[dt][k];
+          if(!pick||dLoad[pick]===0){pick=free.find(function(ft){return!used.has(ft)})||"";if(pick){used.add(pick);db.sub[dt][k]=pick;}}
+          var opts="<option value=''>-- اختر بديلاً --</option>"+free.map(function(ft){
+            return"<option value='"+ft+"' "+(pick===ft?"selected":"")+">"+ft+" (حصص اليوم: "+dLoad[ft]+" | احتياطي: "+bal[ft]+")</option>";
+          }).join("");
+          h+="<tr><td><b>ح"+p+"</b></td><td><b>"+c+"</b></td><td>"+it.s+"</td><td style='color:#dc2626;font-weight:bold'>"+it.t+"</td><td><select class='sub-sel' data-p='"+p+"' data-c='"+c+"' onchange='pickSub(this)'>"+opts+"</select></td></tr>";
+        }
+      });
+    });
+    tblSub.innerHTML=h;
+  }
+  var bBox=document.getElementById("subBalBox");
+  if(!bBox){bBox=document.createElement("div");bBox.id="subBalBox";bBox.style.marginTop="10px";tblSub.insertAdjacentElement("afterend",bBox);}
+  bBox.innerHTML="<div style='font-weight:bold;color:#1e3a8a;margin-bottom:6px'>⚖️ سجل رصيد حصص الاحتياطي التراكمي للمعلمين:</div><div class='grid'>"+T.map(function(t){
+    return"<div class='card' style='background:#f8fafc;border:1px solid #cbd5e1;font-size:11px'>"+t+"<br><span style='color:#d97706'>احتياطي: "+bal[t]+"</span></div>";
+  }).join("")+"</div>";
+};
 </script></body></html>
