@@ -1593,5 +1593,4 @@ function printTransferDoc(name,cls){
     addSoc.onclick=function(){
       if(!socNm.value.trim())return alert("اكتب اسم الطالب!");
       var phVal=socPh.value.trim();
-if(phVal){if(!db.ph)db.ph={};db.ph[socNm.value.trim()]=phVal;}db.soc.push({n:socNm.value.trim(),c:socCls.value.trim(),ph:phVal,t:socTp.value,nt:socNt.value.trim()});socNm.value=socCls.value=socPh.value=socNt.value="";drwSoc();sv();};drwSoc();}})();
 </script></body></html>
