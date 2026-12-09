@@ -1464,4 +1464,67 @@ function printEnrollmentCert(name,cls){
   w.focus();
   setTimeout(function(){w.print();},300);
 }
+// 1. شهادة حسن سير وسلوك (نسختان في ورقة A4)
+function printConductCert(name,cls){
+  var dest=prompt("الجهة الموجهة إليها شهادة حسن السير والسلوك للطالب ("+name+"):","من يهمه الأمر");
+  if(!dest)return;
+  var grade=cls.startsWith("1/")?"الأول الإعدادي":cls.startsWith("2/")?"الثاني الإعدادي":"الإعدادي";
+  var bodyHTML="<div class='box'><div class='hdr'><div>إدارة غرب المنصورة التعليمية<br><b>مدرسة الشيخ جاد الحق الإعدادية بنين</b></div><div style='text-align:left'>التاريخ: "+today+"<br>قسم شئون الطلبة</div></div><div class='ttl'>⭐ شهادة حسن سير وسلوك</div><p>تشهد إدارة <b>مدرسة الشيخ جاد الحق الإعدادية بنين</b> بأن الطالب / <b>"+name+"</b> المقيد بالصف <b>"+grade+"</b> — فصل <b>("+cls+")</b> للعام الدراسي <b>2026 / 2027 م</b>، حسن السير والسلوك ومحمود السمعة ولم تصدر ضده أي جزاءات تأديبية طوال فترة دراسته بالمدرسة.</p><p>وقد أُعطيت له هذه الشهادة بناءً على طلبه لتقديمها إلى: <b>("+dest+")</b>. <b>وتفضلوا بقبول فائق الاحترام،،،</b></p><div class='sign'><div>شئون الطلبة<br><br>....................</div><div><br><br>&nbsp;</div><div>مدير المدرسة<br><br>أ. ياسر عبد المحسن</div></div></div>";
+  var w=window.open("","","width=750,height=850");
+  w.document.write("<html dir='rtl'><head><title>شهادة حسن سير وسلوك</title><style>@page{size:A4;margin:8mm}body{font-family:Tahoma,Arial;margin:0;padding:8px;color:#0f172a;font-size:11.5px;line-height:1.6}.box{border:2px double #0f172a;padding:14px 18px;border-radius:10px}.hdr{display:flex;justify-content:space-between;border-bottom:1.5px solid #0f172a;padding-bottom:6px;margin-bottom:8px;font-size:11.5px;line-height:1.45}.ttl{text-align:center;background:#f1f5f9;padding:4px;border:1px solid #94a3b8;font-size:14px;font-weight:900;margin:6px 0 8px}p{margin:5px 0}.sign{display:flex;justify-content:space-between;margin-top:20px;font-weight:bold;text-align:center;font-size:11.5px}.cut{border-top:1.5px dashed #64748b;margin:14px 0;text-align:center;font-size:10px;color:#64748b}@media print{.np{display:none}}</style></head><body>"+bodyHTML+"<div class='cut'>✂ ------------------------------------------------ قص من هنا ------------------------------------------------ ✂</div>"+bodyHTML+"<div class='np' style='text-align:center;margin-top:8px'><button onclick='window.print()' style='padding:8px 20px;font-weight:bold;cursor:pointer'>🖨️ طباعة الآن</button></div></body></html>");
+  w.document.close();w.focus();setTimeout(function(){w.print();},300);
+}
+
+// 2. بيان حالة وتحويل طالب رسمي
+function printTransferDoc(name,cls){
+  var toSch=prompt("اسم المدرسة المحوّل إليها الطالب ("+name+"):","مدرسة .............................. الإعدادية");
+  if(!toSch)return;
+  var grade=cls.startsWith("1/")?"الأول الإعدادي":cls.startsWith("2/")?"الثاني الإعدادي":"الإعدادي";
+  var w=window.open("","","width=700,height=780");
+  w.document.write("<html dir='rtl'><head><title>بيان حالة وتحويل</title><style>body{font-family:Tahoma,Arial;padding:30px;line-height:2.1;color:#0f172a}.box{border:3px double #0f172a;padding:28px;border-radius:12px}.hdr{display:flex;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:12px;margin-bottom:22px;font-weight:bold;font-size:14px}.ttl{text-align:center;background:#f1f5f9;padding:8px;border:1px solid #94a3b8;font-size:19px;font-weight:900;margin:18px 0}.sign{display:flex;justify-content:space-between;margin-top:55px;font-weight:bold;text-align:center}@media print{button{display:none}}</style></head><body><div class='box'><div class='hdr'><div>إدارة غرب المنصورة التعليمية<br><b>مدرسة الشيخ جاد الحق الإعدادية بنين</b></div><div style='text-align:left'>التاريخ: "+today+"<br>قسم شئون الطلبة</div></div><div class='ttl'>🔄 بيان حالة وموافقة على تحويل طالب</div><p>السيد الأستاذ / <b>مدير "+toSch+"</b></p><p>تحية طيبة وبعد،،</p><p>تفيد إدارة <b>مدرسة الشيخ جاد الحق الإعدادية بنين</b> بأن الطالب / <b>"+name+"</b> مقيد بسجلات المدرسة بالصف <b>"+grade+"</b> — فصل <b>("+cls+")</b> للعام الدراسي <b>2026 / 2027 م</b>، وحالته الدراسية <b>(مستجد / منقول)</b>، ولا مانع لدينا من تحويله إلى مدرستكم الموقرة بعد استيفاء الموافقات الرسمية وتسليم الكتب الدراسية.</p><p style='text-align:center;font-weight:bold;margin-top:20px'>وتفضلوا بقبول فائق الاحترام،،،</p><div class='sign'><div>شئون الطلبة<br><br>......................</div><div><br><br>&nbsp;</div><div>مدير المدرسة<br><br>أ. ياسر عبد المحسن</div></div></div><br><center><button onclick='window.print()' style='padding:10px 25px;font-size:15px;font-weight:bold;cursor:pointer'>🖨️ طباعة بيان التحويل</button></center></body></html>");
+  w.document.close();w.focus();setTimeout(function(){w.print();},300);
+}
+
+// 3. سجل حصر الأيتام والحالات الاجتماعية والإعفاءات في تبويب 7
+(function(){
+  var t7=document.getElementById("t7");
+  if(t7&&!document.getElementById("socBox")){
+    if(!Array.isArray(db.soc))db.soc=[];
+    var s=document.createElement("div");s.id="socBox";
+    s.style.cssText="margin-top:14px;padding-top:12px;border-top:2px dashed #cbd5e1;display:flex;flex-direction:column;gap:8px";
+    s.innerHTML="<div class='row'><b style='color:#0f766e'>🤝 سجل الأيتام والحالات الاجتماعية والإعفاءات (شئون الطلبة):</b><input id='socNm' placeholder='اسم الطالب...'><input id='socCls' placeholder='الفصل...' style='max-width:85px'><select id='socTp' style='max-width:160px'><option>يتيم الأب</option><option>يتيم الأبوين</option><option>تكافل وكرامة</option><option>إعفاء بحث اجتماعي</option><option>أبناء عاملين / شهداء</option></select><input id='socNt' placeholder='ملاحظات / رقم البحث...'><button class='btn' style='background:#0f766e' id='addSoc'>+ إضافة للسجل</button></div><table id='tblSoc' style='table-layout:auto'></table>";
+    t7.appendChild(s);
+    window.drwSoc=function(){
+      tblSoc.innerHTML="<tr><th>م</th><th>اسم الطالب</th><th>الفصل</th><th>تصنيف الحالة</th><th>ملاحظات</th><th>حذف</th></tr>"+db.soc.map(function(x,i){
+        return"<tr><td>"+(i+1)+"</td><td><b>"+x.n+"</b></td><td>"+x.c+"</td><td>"+x.t+"</td><td>"+x.nt+"</td><td><button class='btn' style='background:#dc2626;padding:2px 6px;font-size:10px' onclick='db.soc.splice("+i+",1);drwSoc();sv()'>✖</button></td></tr>";
+      }).join("");
+    };
+    addSoc.onclick=function(){
+      if(!socNm.value.trim())return alert("اكتب اسم الطالب!");
+      db.soc.push({n:socNm.value.trim(),c:socCls.value.trim(),t:socTp.value,nt:socNt.value.trim()});
+      socNm.value=socCls.value=socNt.value="";drwSoc();sv();
+    };
+    drwSoc();
+  }
+})();
+
+// ربط أزرار شئون الطلبة بجدول الطلاب في تبويب 7
+var _warnAllSt=drwWarn;
+drwWarn=function(){
+  _warnAllSt();
+  tblWarn.querySelectorAll("tr").forEach(function(tr,idx){
+    if(idx===0)return;
+    var tds=tr.querySelectorAll("td");
+    if(tds.length>=5){
+      var nm=tds[0].innerText.replace("🪪","").trim(),cl=tds[1].innerText.trim();
+      var b1=document.createElement("button");b1.className="btn";b1.textContent="⭐ حسن سير";
+      b1.style.cssText="background:#7c3aed;padding:4px 7px;font-size:11px;margin-right:4px";
+      b1.onclick=function(){printConductCert(nm,cl);};
+      var b2=document.createElement("button");b2.className="btn";b2.textContent="🔄 تحويل";
+      b2.style.cssText="background:#b45309;padding:4px 7px;font-size:11px;margin-right:4px";
+      b2.onclick=function(){printTransferDoc(nm,cl);};
+      tds[4].appendChild(b1);tds[4].appendChild(b2);
+    }
+  });
+};
 </script></body></html>
