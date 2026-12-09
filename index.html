@@ -1101,4 +1101,51 @@ drwSub=function(){
     return"<div class='card' style='background:#f8fafc;border:1px solid #cbd5e1;font-size:11px'>"+t+"<br><span style='color:#d97706'>احتياطي: "+bal[t]+"</span></div>";
   }).join("")+"</div>";
 };
+// 1. طباعة شهادة تقدير فورية لأوائل الانضباط
+function printHonorCert(name,cls){
+  var w=window.open("","","width=750,height=550");
+  w.document.write("<html dir='rtl'><head><title>شهادة شكر وتقدير</title><style>body{font-family:Tahoma,Arial;padding:25px;text-align:center}.cert{border:8px double #d97706;padding:30px;border-radius:16px;background:#fffbeb}h2{color:#1e3a8a;margin:5px 0}h1{color:#b45309;font-size:28px;margin:15px 0}p{font-size:17px;line-height:2}@media print{button{display:none}}</style></head><body><div class='cert'><h3>مديرية التربية والتعليم بالدقهلية | إدارة غرب المنصورة<br>مدرسة جاد الحق علي جاد الحق الإعدادية بنين</h3><h1>🏅 شهادة شكر وتقدير 🏅</h1><p>تتقدم إدارة المدرسة بخالص الشكر والتقدير للطالب المثالي:<br><b style='font-size:22px;color:#0f172a'>"+name+"</b><br>المقيد بالصف: <b>"+cls+"</b><br>وذلك لالتزامه وانضباطه المثالي في الحضور المدرسي وحسن السلوك، متمنين له دوام التفوق والنجاح.</p><br><div style='display:flex;justify-content:space-around;font-weight:bold'><div>رائد الفصل<br><br>................</div><div>مدير المدرسة<br><br>أ. ياسر عبد المحسن</div></div></div><br><button onclick='window.print()' style='padding:10px 25px;font-weight:bold;cursor:pointer'>🖨️ طباعة الشهادة</button><script>window.print()<\/script></body></html>");
+}
+
+// 2. إضافة ملاحظة صحية / اجتماعية للطالب في تبويب 4
+(function(){
+  var t4=document.getElementById("t4");
+  if(t4&&!document.getElementById("medBox")){
+    var d=document.createElement("div");
+    d.id="medBox";
+    d.className="row";
+    d.style.cssText="background:#eff6ff;padding:10px;border-radius:8px;border:1px solid #93c5fd";
+    d.innerHTML="<b>🏥 ملاحظة صحية/اجتماعية لطالب:</b><input id='medStName' placeholder='اكتب اسم الطالب بالضبط...'><input id='medStNote' placeholder='الملاحظة (مثلاً: ضعف نظر - جلوس أمامي)...'><button class='btn' style='background:#0284c7' id='svMedBtn'>💾 حفظ الملاحظة</button>";
+    t4.appendChild(d);
+    svMedBtn.onclick=function(){
+      var n=medStName.value.trim(),nt=medStNote.value.trim();
+      if(!n)return alert("اكتب اسم الطالب!");
+      if(!db.med)db.med={};
+      if(nt)db.med[n]=nt;else delete db.med[n];
+      medStName.value=medStNote.value="";sv();
+    };
+  }
+})();
+
+// 3. ربط زر الشهادة بلوحة شرف أوائل الانضباط في تبويب 10
+var _lastDash=drwDash;
+drwDash=function(){
+  _lastDash();
+  var hBox=document.getElementById("honorBox");
+  if(hBox){
+    hBox.querySelectorAll(".card").forEach(function(card){
+      var txt=card.innerText,lines=txt.split("\n");
+      var nm=lines[0].replace(/🥇 #\d+ /,"").trim();
+      var cl=(lines[1]||"").replace("فصل ","").split("(")[0].trim();
+      if(nm&&!card.querySelector("button")){
+        var b=document.createElement("button");
+        b.textContent="🎖️ شهادة";
+        b.style.cssText="margin-top:4px;background:#d97706;color:#fff;border:0;border-radius:6px;padding:2px 8px;font-size:10px;cursor:pointer;font-weight:bold";
+        b.onclick=function(){printHonorCert(nm,cl);};
+        card.appendChild(document.createElement("br"));
+        card.appendChild(b);
+      }
+    });
+  }
+};
 </script></body></html>
