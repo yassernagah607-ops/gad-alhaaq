@@ -1148,4 +1148,36 @@ drwDash=function(){
     });
   }
 };
+(function(){
+  var t10=document.getElementById("t10");
+  if(!t10||document.getElementById("evalBox"))return;
+  if(!db.ev)db.ev={};
+  var box=document.createElement("div");
+  box.id="evalBox";
+  box.style.cssText="margin-top:14px;padding-top:12px;border-top:2px dashed #cbd5e1;display:flex;flex-direction:column;gap:8px";
+  box.innerHTML="<div class='row'><b style='color:#1e3a8a;font-size:14px'>📒 كشف متابعة دفاتر التحضير وتقييم أداء المعلمين:</b><button class='btn' id='svEval'>💾 حفظ التقييمات</button></div><table id='tblEval' style='table-layout:auto'></table>";
+  t10.appendChild(box);
+
+  window.drwEval=function(){
+    var h="<tr><th style='width:35px'>م</th><th>اسم المعلم</th><th>دفتر التحضير</th><th>الوسائل التعليمية</th><th>الالتزام بالحصة</th><th>ملاحظات المدير</th></tr>";
+    T.forEach(function(t,i){
+      var r=db.ev[t]||{p:"ممتاز",m:"متوفرة",c:"منضبط",n:""};
+      function mkSel(f,opts,val){
+        return"<select data-t='"+t+"' data-f='"+f+"'>"+opts.map(function(o){return"<option "+(val===o?"selected":"")+">"+o+"</option>"}).join("")+"</select>";
+      }
+      h+="<tr><td>"+(i+1)+"</td><td style='text-align:right;padding:4px 8px'><b>"+t+"</b></td><td>"+mkSel("p",["ممتاز","جيد جدًا","يحتاج استكمال"],r.p)+"</td><td>"+mkSel("m",["متوفرة","متوسطة","غير متوفرة"],r.m)+"</td><td>"+mkSel("c",["منضبط","متأخر أحيانًا","يحتاج متابعة"],r.c)+"</td><td><input data-t='"+t+"' data-f='n' value='"+(r.n||"")+"' placeholder='ملاحظات فنية...'></td></tr>";
+    });
+    tblEval.innerHTML=h;
+  };
+
+  svEval.onclick=function(){
+    tblEval.querySelectorAll("select,input").forEach(function(el){
+      var t=el.getAttribute("data-t"),f=el.getAttribute("data-f");
+      if(!db.ev[t])db.ev[t]={p:"ممتاز",m:"متوفرة",c:"منضبط",n:""};
+      db.ev[t][f]=el.value;
+    });
+    sv();
+  };
+  drwEval();
+})();
 </script></body></html>
