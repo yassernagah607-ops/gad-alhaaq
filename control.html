@@ -79,7 +79,6 @@ td input{width:54px;padding:4px;text-align:center;font-weight:bold;border:1px so
     <button class="tab" onclick="go(6,this)">6. النسخ الاحتياطي</button>
   </div>
 
-  <!-- 1. الطلاب وأرقام الجلوس -->
   <div id="s1" class="scr on">
     <div class="row" style="background:#eff6ff;padding:10px;border-radius:10px;border:1px solid #93c5fd">
       <b>📥 استيراد طلاب المدرسة تلقائيًا من ملف البرنامج الإداري (.json):</b>
@@ -88,16 +87,15 @@ td input{width:54px;padding:4px;text-align:center;font-weight:bold;border:1px so
     </div>
     <div class="row">
       <select id="cSel1" onchange="drwStList()"></select>
-      <input type="number" id="seatStart1" value="1001" style="max-width:110px" title="بداية جلوس أولى إعدادي">
-      <input type="number" id="seatStart2" value="2001" style="max-width:110px" title="بداية جلوس تانية إعدادي">
+      <input type="number" id="seatStart1" value="1001" style="max-width:110px">
+      <input type="number" id="seatStart2" value="2001" style="max-width:110px">
       <button class="btn" onclick="saveCtrl()">💾 حفظ البيانات</button>
     </div>
-    <textarea id="stAddArea" rows="2" placeholder="أو أضف أسماء طلاب الفصل المختار هنا (كل اسم في سطر) ثم اضغط إضافة..."></textarea>
+    <textarea id="stAddArea" rows="2" placeholder="أو أضف أسماء طلاب الفصل المختار هنا (كل اسم في سطر)..."></textarea>
     <button class="btn" style="background:#0284c7;align-self:flex-start" onclick="addManualSt()">➕ إضافة الأسماء للفصل</button>
     <table id="tblSt"></table>
   </div>
 
-  <!-- 2. رصد التقييمات والامتحان -->
   <div id="s2" class="scr">
     <div class="row" style="background:#fef3c7;padding:8px 12px;border-radius:8px;font-size:12px;color:#92400e">
       <b>📌 معادلة القرار الوزاري 137:</b> رصد الدرجات من <b>100</b> (تقييمات 20 + شهر1 [15] + شهر2 [15] + كراسة 10 + سلوك 10 + تحريري 30) ويردّ البرنامج الدرجة لأصلها تلقائيًا!
@@ -110,7 +108,6 @@ td input{width:54px;padding:4px;text-align:center;font-weight:bold;border:1px so
     <div style="overflow-x:auto"><table id="tblMarks"></table></div>
   </div>
 
-  <!-- 3. شيت الكنترول الرسمي -->
   <div id="s3" class="scr">
     <div class="row">
       <select id="gSel3" onchange="drwSheet()">
@@ -124,7 +121,6 @@ td input{width:54px;padding:4px;text-align:center;font-weight:bold;border:1px so
     <div style="overflow-x:auto"><table id="tblSheet"></table></div>
   </div>
 
-  <!-- 4. الأوائل والإحصاء -->
   <div id="s4" class="scr">
     <div class="row">
       <select id="gSel4" onchange="drwStats()">
@@ -140,7 +136,6 @@ td input{width:54px;padding:4px;text-align:center;font-weight:bold;border:1px so
     <table id="tblFail"></table>
   </div>
 
-  <!-- 5. طباعة الشهادات (شهادتان في الصفحة A4) -->
   <div id="s5" class="scr">
     <div class="row">
       <select id="cSel5" onchange="drwCerts()"></select>
@@ -149,7 +144,6 @@ td input{width:54px;padding:4px;text-align:center;font-weight:bold;border:1px so
     <div id="certBox" class="cert-grid"></div>
   </div>
 
-  <!-- 6. النسخ الاحتياطي -->
   <div id="s6" class="scr">
     <div class="row">
       <button class="btn" style="background:#0f172a" onclick="dlBackup()">⬇ تحميل نسخة احتياطية للكنترول (.json)</button>
@@ -182,3 +176,10 @@ const SUBS=[
   {id:"ac2",n:"نشاط تربوي (2)",max:20,min:10,inTot:false}
 ];
 
+let cdb=JSON.parse(localStorage.getItem("gad_ctrl_v1")||"null")||{pw:"2026",sts:[],marks:{t1:{},t2:{}}};
+function saveCtrl(){localStorage.setItem("gad_ctrl_v1",JSON.stringify(cdb));}
+
+function unlock(){
+  if(pwIn.value===cdb.pw){lockScr.style.display="none";init();}
+  else pwErr.textContent="❌ كلمة السر غير صحيحة!";
+}
