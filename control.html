@@ -162,8 +162,8 @@ td input{width:54px;padding:4px;text-align:center;font-weight:bold;border:1px so
 
 <script>
 (function(){
-  var CLS=["1/1","1/2","1/3","1/4","1/5","1/6","2/1","2/2","2/3","2/4","2/5"];
-  var SUBS=[
+  var CLS = new Array("1/1","1/2","1/3","1/4","1/5","1/6","2/1","2/2","2/3","2/4","2/5");
+  var SUBS = new Array(
     {id:"ar",n:"اللغة العربية",max:80,min:40,inTot:true},
     {id:"en",n:"اللغة الإنجليزية",max:60,min:30,inTot:true},
     {id:"ma",n:"الرياضيات",max:60,min:30,inTot:true},
@@ -175,17 +175,16 @@ td input{width:54px;padding:4px;text-align:center;font-weight:bold;border:1px so
     {id:"pe",n:"التربية الرياضية",max:20,min:10,inTot:false},
     {id:"ac1",n:"نشاط تربوي (1)",max:20,min:10,inTot:false},
     {id:"ac2",n:"نشاط تربوي (2)",max:20,min:10,inTot:false}
-  ];
-  var cdb=JSON.parse(localStorage.getItem("gad_ctrl_v1")||"null")||{pw:"2026",sts:[],marks:{t1:{},t2:{}}};
-  function saveCtrl(){localStorage.setItem("gad_ctrl_v1",JSON.stringify(cdb));}
-  function el(tag,txt,cls){var e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;}
+  );
+  var cdb = JSON.parse(localStorage.getItem("gad_ctrl_v1") || "null") || {pw:"2026",sts:new Array(),marks:{t1:{},t2:{}}};
+  function saveCtrl(){ localStorage.setItem("gad_ctrl_v1", JSON.stringify(cdb)); }
+  function el(tag, txt, cls){ var e = document.createElement(tag); if(txt !== undefined) e.textContent = txt; if(cls) e.className = cls; return e; }
 
   function unlock(){
-    if(document.getElementById("pwIn").value===cdb.pw){
-      document.getElementById("lockScr").style.display="none";
+    if(document.getElementById("pwIn").value === cdb.pw){
+      document.getElementById("lockScr").style.display = "none";
       init();
-    }else{
-      document.getElementById("pwErr").textContent="❌ كلمة السر غير صحيحة!";
+    } else {
+      document.getElementById("pwErr").textContent = "❌ كلمة السر غير صحيحة!";
     }
   }
-  document.getElementById("loginBtn").onclick=unlock;
