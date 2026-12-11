@@ -1,11 +1,197 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>كنترول مدرسة الشيخ جاد الحق الإعدادية بنين</title><style>*{box-sizing:border-box;font-family:Tahoma,Arial}body{background:#f1f5f9;margin:0;padding:10px;display:flex;justify-content:center}.app{width:100%;max-width:1220px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 6px 24px #0002;border:1px solid #cbd5e1}.head{background:#0f172a;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.stamp{border:1.5px double #facc15;border-radius:20px;padding:3px 14px;color:#facc15;background:rgba(30,41,59,.9);font-family:Amiri,Traditional Arabic,serif;text-align:center;line-height:1.2}.tabs{display:flex;background:#1e293b;flex-wrap:wrap}.tab{flex:1;min-width:95px;padding:11px 4px;color:#e2e8f0;border:0;background:none;cursor:pointer;font-weight:bold;font-size:12px}.tab.on{background:#fff;color:#1e3a8a;font-weight:900}.scr{display:none;padding:15px;flex-direction:column;gap:12px}.scr.on{display:flex}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}select,input,textarea{padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:13px;background:#f8fafc}.btn{background:#16a34a;color:#fff;border:0;cursor:pointer;font-weight:bold;padding:8px 14px;border-radius:8px;font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.card{padding:10px;border-radius:10px;text-align:center;font-weight:bold;font-size:13px;border:1px solid #cbd5e1}table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}th,td{border:1px solid #cbd5e1;padding:5px 4px}th{background:#1e3a8a;color:#fff}td input{width:54px;padding:4px;text-align:center;font-weight:bold;border:1px solid #94a3b8;border-radius:5px;background:#fff}.pass{background:#dcfce7;color:#166534;font-weight:bold}.fail{background:#fee2e2;color:#991b1b;font-weight:bold}.cert{border:3px double #0f172a;border-radius:12px;padding:14px 18px;background:#fff;margin-bottom:14px;page-break-inside:avoid}.cert-hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;font-size:12px;font-weight:bold}.lock{position:fixed;inset:0;background:#0f172a;z-index:9999;display:flex;justify-content:center;align-items:center;padding:15px}.lock-box{background:#fff;padding:25px;border-radius:16px;max-width:360px;width:100%;text-align:center;border:3px solid #facc15}.foot{background:#0f172a;padding:10px;text-align:center;border-top:2px solid #facc15;display:flex;justify-content:center}@media print{.tabs,.row,.btn,.np,.foot{display:none!important}.app{box-shadow:none;border:0;max-width:100%}.head{background:#fff!important;color:#000!important;border-bottom:2px solid #000}.stamp{color:#000!important;border-color:#000!important;background:#fff!important}}</style></head><body><div class="lock" id="lockScr"><div class="lock-box"><h3 style="color:#0f172a;margin:0 0 8px">🔒 كنترول مدرسة الشيخ جاد الحق</h3><p style="font-size:12px;color:#475569;margin:0 0 14px">منظومة رصد الدرجات والشهادات السرية</p><input type="password" id="pwIn" placeholder="أدخل كلمة سر الكنترول..." style="width:100%;text-align:center;margin-bottom:10px"><button class="btn" style="width:100%;background:#1e3a8a" id="loginBtn">دخول الكنترول</button><div id="pwErr" style="color:#dc2626;font-size:12px;margin-top:8px;font-weight:bold"></div></div></div><div class="app"><div class="head"><div><b style="font-size:17px">🎓 كنترول مدرسة الشيخ جاد الحق الإعدادية بنين</b><div style="font-size:11px;color:#cbd5e1">إدارة غرب المنصورة التعليمية | القرار الوزاري 137</div></div><div class="row np"><select id="termSel" style="background:#facc15;color:#0f172a;font-weight:900;border:0"><option value="t1">📘 الفصل الدراسي الأول (280)</option><option value="t2">📗 الفصل الدراسي الثاني ونهاية العام (560)</option></select></div><div class="stamp"><div style="font-size:8px;color:#fde047">✦ تصميم وإعداد ✦</div><div style="font-size:12px;font-weight:bold">꧁༺ ياسر عبد المحسن ༻꧂</div></div></div><div class="tabs np"><button class="tab on" data-t="1">1. الطلاب وأرقام الجلوس</button><button class="tab" data-t="2">2. رصد التقييمات (100%)</button><button class="tab" data-t="3">3. شيت الكنترول الرسمي</button><button class="tab" data-t="4">4. الأوائل والإحصاء</button><button class="tab" data-t="5">5. طباعة الشهادات (A4)</button><button class="tab" data-t="6">6. النسخ الاحتياطي</button></div><div id="s1" class="scr on"><div class="row" style="background:#eff6ff;padding:10px;border-radius:10px;border:1px solid #93c5fd"><b>📥 استيراد طلاب المدرسة تلقائيًا من ملف البرنامج الإداري (.json):</b><input type="file" id="impAdminFile" accept=".json"><button class="btn" style="background:#1e3a8a" id="genBtn">🔢 توليد أرقام الجلوس تلقائيًا</button></div><div class="row"><select id="cSel1"></select><input type="number" id="seatStart1" value="1001" style="max-width:110px"><input type="number" id="seatStart2" value="2001" style="max-width:110px"><button class="btn" id="svBtn1">💾 حفظ البيانات</button></div><textarea id="stAddArea" rows="2" placeholder="أو أضف أسماء طلاب الفصل المختار هنا (كل اسم في سطر)..."></textarea><button class="btn" style="background:#0284c7;align-self:flex-start" id="addStBtn">➕ إضافة الأسماء للفصل</button><table id="tblSt"></table></div><div id="s2" class="scr"><div class="row" style="background:#fef3c7;padding:8px 12px;border-radius:8px;font-size:12px;color:#92400e"><b>📌 معادلة القرار الوزاري 137:</b> رصد الدرجات من <b>100</b> (تقييمات 20 + شهر1 [15] + شهر2 [15] + كراسة 10 + سلوك 10 + تحريري 30) ويردّ البرنامج الدرجة لأصلها تلقائيًا!</div><div class="row"><select id="cSel2"></select><select id="subSel2"></select><button class="btn" id="svBtn2">💾 حفظ درجات المادة</button></div><div style="overflow-x:auto"><table id="tblMarks"></table></div></div><div id="s3" class="scr"><div class="row"><select id="gSel3"><option value="all">جميع فصول المدرسة (11 فصلاً)</option><option value="1">الصف الأول الإعدادي</option><option value="2">الصف الثاني الإعدادي</option></select><button class="btn" style="background:#0f172a" onclick="window.print()">🖨️ طباعة شيت الكنترول</button><button class="btn" style="background:#15803d" id="csvBtn">📊 تصدير إكسل</button></div><div style="overflow-x:auto"><table id="tblSheet"></table></div></div><div id="s4" class="scr"><div class="row"><select id="gSel4"><option value="1">الصف الأول الإعدادي</option><option value="2">الصف الثاني الإعدادي</option></select><button class="btn" style="background:#0f172a" onclick="window.print()">🖨️ طباعة لوحة الشرف والإحصاء</button></div><div id="statCards" class="grid"></div><h4 style="margin:8px 0 4px;color:#1e3a8a">🏆 العشرة الأوائل على الصف:</h4><table id="tblTop"></table><h4 style="margin:12px 0 4px;color:#dc2626">⚠️ كشف الطلاب المتعثرين (دور ثانٍ):</h4><table id="tblFail"></table></div><div id="s5" class="scr"><div class="row"><select id="cSel5"></select><button class="btn" style="background:#1e3a8a" onclick="window.print()">🖨️ طباعة شهادات الفصل (شهادتان في الصفحة A4)</button></div><div id="certBox"></div></div><div id="s6" class="scr"><div class="row"><button class="btn" style="background:#0f172a" id="dlBtn">⬇ تحميل نسخة احتياطية للكنترول (.json)</button><input type="file" id="impCtrlFile" accept=".json"><button class="btn" style="background:#7c3aed" id="pwBtn">🔑 تغيير كلمة سر الكنترول</button></div></div><div class="foot"><div style="border:2px double #facc15;border-radius:30px;padding:6px 24px;color:#facc15;font-family:Amiri,Traditional Arabic,serif"><div style="font-size:9px;color:#fde047">✦ تصميم وإعداد منظومة الكنترول ✦</div><div style="font-size:16px;font-weight:900">꧁༺ ياسر عبد المحسن ༻꧂</div></div></div></div><script>
-var CLS=["1/1","1/2","1/3","1/4","1/5","1/6","2/1","2/2","2/3","2/4","2/5"];
-var SUBS=[{id:"ar",n:"اللغة العربية",max:80,min:40,inTot:true},{id:"en",n:"اللغة الإنجليزية",max:60,min:30,inTot:true},{id:"ma",n:"الرياضيات",max:60,min:30,inTot:true},{id:"sc",n:"العلوم",max:40,min:20,inTot:true},{id:"ss",n:"الدراسات الاجتماعية",max:40,min:20,inTot:true},{id:"re",n:"التربية الدينية",max:20,min:14,inTot:false},{id:"art",n:"التربية الفنية",max:20,min:10,inTot:false},{id:"it",n:"الكمبيوتر وتكنولوجيا",max:20,min:10,inTot:false},{id:"pe",n:"التربية الرياضية",max:20,min:10,inTot:false},{id:"ac1",n:"نشاط تربوي (1)",max:20,min:10,inTot:false},{id:"ac2",n:"نشاط تربوي (2)",max:20,min:10,inTot:false}];
-var cdb={pw:"2026",sts:[],marks:{t1:{},t2:{}}};
-try{var svd=localStorage.getItem("gad_ctrl_v1");if(svd)cdb=JSON.parse(svd);}catch(e){}
-function saveCtrl(){try{localStorage.setItem("gad_ctrl_v1",JSON.stringify(cdb));}catch(e){}}
-function el(t,x,c){var e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e;}
-function openCtrl(){if(document.getElementById("pwIn").value===(cdb.pw||"2026")){document.getElementById("lockScr").style.display="none";initCtrl();}else{document.getElementById("pwErr").textContent="❌ كلمة السر غير صحيحة!";}}
-document.getElementById("loginBtn").onclick=openCtrl;
-document.getElementById("pwIn").onkeyup=function(e){if(e.key==="Enter")openCtrl();};
-function initCtrl(){["cSel1","cSel2","cSel5"].forEach(function(id){var s=document.getElementById(id);s.innerHTML="";CLS.forEach(function(c){var o=el("option","فصل "+c);o.value=c;s.appendChild(o);});});var subSel=document.getElementById("subSel2");subSel.innerHTML="";SUBS.forEach(function(sb){var o=el("option",sb.n+" (النهاية العظمى: "+sb.max+")");o.value=sb.id;subSel.appendChild(o);});drwStList();}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كنترول مدرسة الشيخ جاد الحق الإعدادية بنين</title>
+<style>
+*{box-sizing:border-box;font-family:Tahoma,Arial}
+body{background:#f1f5f9;margin:0;padding:10px;display:flex;justify-content:center}
+.app{width:100%;max-width:1200px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 6px 24px #0002;border:1px solid #cbd5e1}
+.head{background:#0f172a;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.stamp{border:1.5px double #facc15;border-radius:20px;padding:3px 14px;color:#facc15;background:#1e293b;font-family:Amiri,serif;text-align:center}
+.tabs{display:flex;background:#1e293b;flex-wrap:wrap}
+.tab{flex:1;min-width:95px;padding:11px 4px;color:#e2e8f0;border:0;background:none;cursor:pointer;font-weight:bold;font-size:12px}
+.tab.on{background:#fff;color:#1e3a8a;font-weight:900}
+.scr{display:none;padding:15px;flex-direction:column;gap:12px}.scr.on{display:flex}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input,textarea{padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:13px;background:#f8fafc}
+.btn{background:#16a34a;color:#fff;border:0;cursor:pointer;font-weight:bold;padding:8px 14px;border-radius:8px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}
+th,td{border:1px solid #cbd5e1;padding:5px 4px}
+th{background:#1e3a8a;color:#fff}
+td input{width:52px;padding:4px;text-align:center;font-weight:bold;border:1px solid #94a3b8;border-radius:5px}
+.pass{background:#dcfce7;color:#166534;font-weight:bold}
+.fail{background:#fee2e2;color:#991b1b;font-weight:bold}
+.cert{border:3px double #0f172a;border-radius:12px;padding:14px;margin-bottom:14px;page-break-inside:avoid}
+.lock{position:fixed;inset:0;background:#0f172a;z-index:9999;display:flex;justify-content:center;align-items:center;padding:15px}
+.lock-box{background:#fff;padding:25px;border-radius:16px;max-width:360px;width:100%;text-align:center;border:3px solid #facc15}
+@media print{.tabs,.row,.btn,.np{display:none!important}.app{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+
+<div class="lock" id="lockScr">
+  <div class="lock-box">
+    <h3 style="color:#0f172a;margin:0 0 8px">🔒 كنترول مدرسة الشيخ جاد الحق</h3>
+    <p style="font-size:12px;color:#475569;margin:0 0 14px">منظومة رصد الدرجات والشهادات السرية</p>
+    <input type="password" id="pwIn" placeholder="اكتب 2026 للدخول..." style="width:100%;text-align:center;margin-bottom:10px">
+    <button class="btn" style="width:100%;background:#1e3a8a" onclick="if(document.getElementById('pwIn').value==='2026'){document.getElementById('lockScr').style.display='none';startApp();}else{alert('كلمة السر 2026');}">دخول الكنترول</button>
+  </div>
+</div>
+
+<div class="app">
+  <div class="head">
+    <div><b style="font-size:17px">🎓 كنترول مدرسة الشيخ جاد الحق الإعدادية بنين</b><div style="font-size:11px;color:#cbd5e1">إدارة غرب المنصورة التعليمية | القرار الوزاري 137</div></div>
+    <select id="termSel" class="np" style="background:#facc15;color:#0f172a;font-weight:900;border:0" onchange="drawAll()">
+      <option value="t1">📘 الفصل الدراسي الأول (280)</option>
+      <option value="t2">📗 الفصل الدراسي الثاني ونهاية العام (560)</option>
+    </select>
+    <div class="stamp"><div style="font-size:8px;color:#fde047">✦ تصميم وإعداد ✦</div><div style="font-size:12px;font-weight:bold">꧁༺ ياسر عبد المحسن ༻꧂</div></div>
+  </div>
+
+  <div class="tabs np">
+    <button class="tab on" onclick="tab(1,this)">1. الطلاب والجلوس</button>
+    <button class="tab" onclick="tab(2,this)">2. رصد الدرجات (100%)</button>
+    <button class="tab" onclick="tab(3,this)">3. شيت الكنترول</button>
+    <button class="tab" onclick="tab(4,this)">4. الأوائل والدور الثاني</button>
+    <button class="tab" onclick="tab(5,this)">5. طباعة الشهادات</button>
+    <button class="tab" onclick="tab(6,this)">6. النسخ الاحتياطي</button>
+  </div>
+
+  <div id="s1" class="scr on">
+    <div class="row" style="background:#eff6ff;padding:10px;border-radius:10px">
+      <b>📥 استيراد طلاب المدرسة من ملف (.json):</b>
+      <input type="file" accept=".json" onchange="loadAdmin(this)">
+      <button class="btn" style="background:#1e3a8a" onclick="makeSeats()">🔢 توليد أرقام الجلوس</button>
+    </div>
+    <div class="row">
+      <select id="c1" onchange="drawSt()"></select>
+      <button class="btn" onclick="sv();alert('تم الحفظ')">💾 حفظ</button>
+    </div>
+    <table id="tSt"></table>
+  </div>
+
+  <div id="s2" class="scr">
+    <div class="row">
+      <select id="c2" onchange="drawMk()"></select>
+      <select id="sub2" onchange="drawMk()"></select>
+      <button class="btn" onclick="sv();alert('تم حفظ الدرجات')">💾 حفظ الدرجات</button>
+    </div>
+    <div style="overflow-x:auto"><table id="tMk"></table></div>
+  </div>
+
+  <div id="s3" class="scr">
+    <div class="row">
+      <select id="g3" onchange="drawSh()">
+        <option value="all">جميع الفصول</option>
+        <option value="1">الصف الأول الإعدادي</option>
+        <option value="2">الصف الثاني الإعدادي</option>
+      </select>
+      <button class="btn" style="background:#0f172a" onclick="window.print()">🖨️ طباعة الشيت</button>
+    </div>
+    <div style="overflow-x:auto"><table id="tSh"></table></div>
+  </div>
+
+  <div id="s4" class="scr">
+    <div class="row">
+      <select id="g4" onchange="drawTop()">
+        <option value="1">الصف الأول الإعدادي</option>
+        <option value="2">الصف الثاني الإعدادي</option>
+      </select>
+      <button class="btn" style="background:#0f172a" onclick="window.print()">🖨️ طباعة</button>
+    </div>
+    <h4>🏆 العشرة الأوائل:</h4><table id="tTop"></table>
+    <h4 style="color:#dc2626">⚠️ طلاب الدور الثاني:</h4><table id="tFail"></table>
+  </div>
+
+  <div id="s5" class="scr">
+    <div class="row">
+      <select id="c5" onchange="drawCert()"></select>
+      <button class="btn" style="background:#1e3a8a" onclick="window.print()">🖨️ طباعة الشهادات</button>
+    </div>
+    <div id="cBox"></div>
+  </div>
+
+  <div id="s6" class="scr">
+    <div class="row">
+      <button class="btn" style="background:#0f172a" onclick="dlBack()">⬇ تحميل نسخة الكنترول</button>
+      <input type="file" accept=".json" onchange="upBack(this)">
+    </div>
+  </div>
+</div>
+
+<script>
+var CLS = "1/1,1/2,1/3,1/4,1/5,1/6,2/1,2/2,2/3,2/4,2/5".split(",");
+var SUBS = "ar:اللغة العربية:80:40:1,en:اللغة الإنجليزية:60:30:1,ma:الرياضيات:60:30:1,sc:العلوم:40:20:1,ss:الدراسات:40:20:1,re:التربية الدينية:20:14:0,art:التربية الفنية:20:10:0,it:الحاسب الآلي:20:10:0,pe:التربية الرياضية:20:10:0,ac1:نشاط 1:20:10:0,ac2:نشاط 2:20:10:0".split(",").map(function(x){var p=x.split(":");return{id:p.item?p.item(0):p.slice(0,1).toString(),n:p.slice(1,2).toString(),max:Number(p.slice(2,3)),min:Number(p.slice(3,4)),tot:p.slice(4,5)==="1"};});
+var db = JSON.parse(localStorage.getItem("gad_ctrl_v2") || '{"sts":[],"mk":{"t1":{},"t2":{}}}');
+function sv(){localStorage.setItem("gad_ctrl_v2", JSON.stringify(db));}
+
+function startApp(){
+  var opts = CLS.map(function(c){return "<option value='"+c+"'>فصل "+c+"</option>";}).join("");
+  document.getElementById("c1").innerHTML = opts;
+  document.getElementById("c2").innerHTML = opts;
+  document.getElementById("c5").innerHTML = opts;
+  document.getElementById("sub2").innerHTML = SUBS.map(function(s){return "<option value='"+s.id+"'>"+s.n+" ("+s.max+")</option>";}).join("");
+  drawAll();
+}
+
+function tab(n, b){
+  document.querySelectorAll(".scr").forEach(function(x){x.classList.remove("on");});
+  document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("on");});
+  document.getElementById("s"+n).classList.add("on");
+  b.classList.add("on");
+  drawAll();
+}
+
+function drawAll(){ drawSt(); drawMk(); drawSh(); drawTop(); drawCert(); }
+
+function loadAdmin(inp){
+  var f = inp.files.item(0); if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    var j = JSON.parse(r.result);
+    db.sts = new Array();
+    CLS.forEach(function(c){
+      var arr = (j.l && j.l[c]) ? j.l[c] : new Array();
+      arr.forEach(function(nm){ db.sts.push({name:nm, cls:c, seat:0}); });
+    });
+    makeSeats();
+    alert("تم استيراد " + db.sts.length + " طالب بنجاح!");
+  };
+  r.readAsText(f);
+}
+
+function makeSeats(){
+  var s1 = 1001, s2 = 2001;
+  db.sts.forEach(function(st){
+    if(st.cls.indexOf("1/") === 0){ st.seat = s1++; }
+    else { st.seat = s2++; }
+  });
+  sv(); drawSt();
+}
+
+function drawSt(){
+  var c = document.getElementById("c1").value;
+  var ls = db.sts.filter(function(x){return x.cls === c;});
+  var h = "<tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>الفصل</th></tr>";
+  ls.forEach(function(st, i){ h += "<tr><td>"+(i+1)+"</td><td><b>"+st.seat+"</b></td><td style='text-align:right'>"+st.name+"</td><td>"+st.cls+"</td></tr>"; });
+  document.getElementById("tSt").innerHTML = h;
+}
+
+function calc(raw, s){
+  if(!raw) return {r:0, f:0, ok:false};
+  var r = Math.min(100, Number(raw.w||0)+Number(raw.m1||0)+Number(raw.m2||0)+Number(raw.nb||0)+Number(raw.bh||0)+Number(raw.ex||0));
+  var f = Math.round((r * s.max / 100) * 10) / 10;
+  var ok = (f >= s.min) && (Number(raw.ex||0) >= 9);
+  return {r:r, f:f, ok:ok};
+}
+
+function drawMk(){
+  var c = document.getElementById("c2").value, sid = document.getElementById("sub2").value, tm = document.getElementById("termSel").value;
+  var s = SUBS.find(function(x){return x.id === sid;}); if(!s) return;
+  var ls = db.sts.filter(function(x){return x.cls === c;});
+  var h = "<tr><th>جلوس</th><th>الاسم</th><th>تقييم20</th><th>شهر1(15)</th><th>شهر2(15)</th><th>كراسة10</th><th>سلوك10</th><th>تحريري30</th><th>من100</th><th>من"+s.max+"</th><th>الحالة</th></tr>";
+  ls.forEach(function(st){
+    var k = st.seat + "_" + sid, raw = (db.mk[tm] && db.mk[tm][k]) || {}, res = calc(raw, s);
+    h += "<tr><td>"+st.seat+"</td><td style='text-align:right'>"+st.name+"</td>";
