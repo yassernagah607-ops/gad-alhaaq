@@ -131,4 +131,43 @@ window.prnMch=function(){
   w.document.close();w.focus();setTimeout(function(){w.print();},300);
 };
 
+
+  ;(function(){
+  var s9=document.getElementById("s9");
+  if(s9 && !document.getElementById("grpGuideBtn")){
+    var row=s9.querySelector(".row");
+    var b=document.createElement("button");
+    b.id="grpGuideBtn";b.className="btn";b.style.cssText="background:#7c3aed";
+    b.textContent="📋 دليل وتعديل المجموعات";
+    b.onclick=function(){
+      var box=document.getElementById("grpBox");
+      if(!box){
+        box=document.createElement("div");box.id="grpBox";
+        box.style.cssText="background:#f5f3ff;border:2px solid #7c3aed;border-radius:10px;padding:12px;margin:8px 0";
+        s9.insertBefore(box,s9.lastElementChild);
+      }
+      var g=document.getElementById("g9").value;
+      var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).slice().sort(function(a,b){return a.seat-b.seat;});
+      if(!ls.length)return alert("استورد الطلاب أولاً!");
+      var h="<div class='row' style='justify-content:space-between;margin-bottom:8px'><b>📋 دليل مجموعات الكوتشينة (غيّر بداية السري لأي مجموعة واضغط تطبيق):</b><button class='btn' style='background:#dc2626;padding:4px 10px' onclick='document.getElementById(\"grpBox\").style.display=\"none\"'>✖ إغلاق</button></div><table><tr><th>المجموعة</th><th>من جلوس</th><th>إلى جلوس</th><th>العدد</th><th>بداية الرقم السري (قابل للتعديل)</th><th>نهاية السري</th><th>تطبيق</th></tr>";
+      for(var i=0;i<ls.length;i+=20){
+        var gp=ls.slice(i,i+20),gNum=(i/20)+1,stS=gp.slice(0,1).pop().sec||527,enS=stS+gp.length-1;
+        h+="<tr><td><b>مجموعة "+gNum+"</b></td><td>"+gp.slice(0,1).pop().seat+"</td><td>"+gp.slice(-1).pop().seat+"</td><td>"+gp.length+"</td><td><input type='number' id='gpIn_"+i+"' value='"+stS+"' style='width:85px;background:#fefce8'></td><td><b>"+enS+"</b></td><td><button class='btn' style='padding:4px 10px' onclick='setGrpSec("+i+")'>✔ تطبيق</button></td></tr>";
+      }
+      h+="</table>";box.innerHTML=h;box.style.display="block";
+    };
+    row.appendChild(b);
+  }
+})();
+window.setGrpSec=function(startIdx){
+  var g=document.getElementById("g9").value;
+  var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).slice().sort(function(a,b){return a.seat-b.seat;});
+  var val=parseInt(document.getElementById("gpIn_"+startIdx).value,10);
+  if(isNaN(val))return alert("أدخل رقمًا صحيحًا!");
+  var gp=ls.slice(startIdx,startIdx+20);
+  gp.forEach(function(st,idx){st.sec=val+idx;});
+  sv();drwSec();document.getElementById("grpGuideBtn").click();
+  alert("✅ تم تحديث الأرقام السرية للمجموعة من "+val+" إلى "+(val+gp.length-1));
+};
+
 </script></body></html>
