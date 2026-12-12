@@ -430,4 +430,42 @@ window.applyGpRange=function(startIdx,cnt){
 })();
 
 
+  ;(function(){
+  var s1Div=document.getElementById("s1");
+  if(!s1Div)return;
+  var r1=s1Div.querySelector(".row");
+  if(r1 && !document.getElementById("stSeat1")){
+    var i1=document.createElement("input");i1.type="number";i1.id="stSeat1";i1.value="1001";i1.title="بداية جلوس أولى إعدادي";i1.style.maxWidth="95px";
+    var i2=document.createElement("input");i2.type="number";i2.id="stSeat2";i2.value="2001";i2.title="بداية جلوس ثانية إعدادي";i2.style.maxWidth="95px";
+    r1.insertBefore(i1,r1.children.item(2));
+    r1.insertBefore(i2,r1.children.item(3));
+  }
+  window.makeSeats=function(){
+    var v1=parseInt(document.getElementById("stSeat1").value,10)||1001;
+    var v2=parseInt(document.getElementById("stSeat2").value,10)||2001;
+    var c1=0,c2=0;
+    db.sts.forEach(function(st){
+      if(st.cls.indexOf("1/")===0){st.seat=v1+c1;st["com"]=Math.floor(c1/20)+1;c1++;}
+      else{st.seat=v2+c2;st["com"]=Math.floor(c2/20)+1;c2++;}
+    });
+    sv();drawAll();
+    alert("✅ تم توليد أرقام الجلوس واللجان بنجاح!");
+  };
+  var r2=s1Div.querySelectorAll(".row").item(1);
+  if(r2 && !document.getElementById("prnAllSeatsBtn")){
+    var bAll=document.createElement("button");
+    bAll.id="prnAllSeatsBtn";bAll.className="btn";bAll.style.cssText="background:#7c3aed";
+    bAll.textContent="📋 طباعة كشف أرقام الجلوس العام (للإعلان)";
+    bAll.onclick=function(){
+      var g=document.getElementById("c1").value.slice(0,1);
+      var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).slice().sort(function(a,b){return a.seat-b.seat;});
+      if(!ls.length)return alert("استورد الطلاب أولاً!");
+      var w=window.open("","","width=800,height=750");
+      w.document.write("<html dir='rtl'><head><title>كشف أرقام الجلوس</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}th,td{border:1px solid #000;padding:5px}th{background:#eee}</style></head><body><h3 style='text-align:center'>كشف أرقام الجلوس واللجان — الصف "+(g==="1"?"الأول":"الثاني")+" الإعدادي<br>مدرسة الشيخ جاد الحق الإعدادية بنين</h3><table><tr><th>م</th><th>رقم الجلوس</th><th>اسم الطالب</th><th>اللجنة</th></tr>"+ls.map(function(st,i){return"<tr><td>"+(i+1)+"</td><td><b>"+st.seat+"</b></td><td style='text-align:right'>"+st.name+"</td><td>لجنة "+(st["com"]||1)+"</td></tr>";}).join("")+"</table></body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r2.appendChild(bAll);
+  }
+})();
+
 </script></body></html>
