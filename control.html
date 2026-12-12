@@ -326,4 +326,45 @@ window.applyGpRange=function(startIdx,cnt){
   }
 })();
 
+  ;(function(){
+  var s4=document.getElementById("s4");
+  if(s4 && !document.getElementById("raafaBtn")){
+    var r4=s4.querySelector(".row");
+    var b4=document.createElement("button");
+    b4.id="raafaBtn";b4.className="btn";b4.style.cssText="background:#d97706";
+    b4.textContent="⚖️ فحص وتطبيق درجات الرأفة القانونية (آخر العام)";
+    b4.onclick=function(){
+      var tm=document.getElementById("termSel").value;
+      if(tm!=="t2")return alert("⚠️ درجات الرأفة تُطبَّق في نتيجة نهاية العام الدراسي (حوّل القائمة العلوية إلى الفصل الدراسي الثاني 560 أولاً).");
+      var g=document.getElementById("g4").value;
+      var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;});
+      var box=document.getElementById("raafaBox");
+      if(!box){
+        box=document.createElement("div");box.id="raafaBox";
+        box.style.cssText="background:#fffbeb;border:2px solid #d97706;border-radius:10px;padding:12px;margin:10px 0";
+        s4.insertBefore(box,s4.children.item(2));
+      }
+      var cand=new Array();
+      ls.forEach(function(st){
+        var sm=getSum(st);
+        if(!sm.ok){
+          var need=0,okEx=true,subsNeed=new Array();
+          SUBS.forEach(function(s){
+            var k=st.seat+"_"+s.id,r1=calc(db.mk.t1[k],s),r2=calc(db.mk.t2[k],s);
+            var sumF=Math.round((r1.f+r2.f)*10)/10,minY=s.min*2;
+            if(r1.abs||r2.abs||!r2.ok)okEx=false;
+            if(sumF<minY){var df=Math.round((minY-sumF)*10)/10;need+=df;subsNeed.push(s.n+" (ناقص "+df+")");}
+          });
+          var maxR=Math.round(sm.mx*0.05);
+          if(okEx && need>0 && need<=maxR)cand.push({st:st,need:Math.round(need*10)/10,maxR:maxR,subs:subsNeed.join(" ، ")});
+        }
+      });
+      if(!cand.length){box.innerHTML="<b>⚖️ نتيجة فحص الرأفة:</b> لا يوجد طلاب تنطبق عليهم شروط الرأفة القانونية (5% من المجموع الكلي مع اجتياز شرط الـ 30% تحريري).";return;}
+      box.innerHTML="<b>⚖️ الطلاب المستحقون لدرجات الرأفة القانونية ("+cand.length+" طالب):</b><table><tr><th>جلوس</th><th>اسم الطالب</th><th>الفصل</th><th>المواد وفرق الدرجات</th><th>إجمالي المطلوب</th><th>الحد القانوني (5%)</th></tr>"
+        +cand.map(function(x){return"<tr><td>"+x.st.seat+"</td><td>"+x.st.name+"</td><td>"+x.st.cls+"</td><td>"+x.subs+"</td><td><b>"+x.need+"</b></td><td>"+x.maxR+"</td></tr>";}).join("")+"</table>";
+    };
+    r4.appendChild(b4);
+  }
+})();
+
 </script></body></html>
