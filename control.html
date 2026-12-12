@@ -468,4 +468,124 @@ window.applyGpRange=function(startIdx,cnt){
   }
 })();
 
+  ;(function(){
+  var hd=document.querySelector(".head");
+  if(hd && !document.getElementById("ctrlGuideBtn")){
+    var bg=document.createElement("button");
+    bg.id="ctrlGuideBtn";bg.className="btn np";bg.style.cssText="background:#0f766e;padding:5px 10px;font-size:12px";
+    bg.textContent="📘 دليل الكنترول السريع";
+    bg.onclick=function(){
+      var m=document.getElementById("cgModal");
+      if(!m){
+        m=document.createElement("div");m.id="cgModal";
+        m.style.cssText="position:fixed;inset:0;background:rgba(15,23,42,0.75);z-index:9999;display:flex;justify-content:center;align-items:center;padding:12px";
+        m.innerHTML="<div style='background:#fff;max-width:650px;width:100%;max-height:90vh;overflow-y:auto;border-radius:16px;border:3px solid #0f766e;padding:18px;direction:rtl;font-family:Tahoma'>"
+          +"<div style='display:flex;justify-content:space-between;border-bottom:2px solid #e2e8f0;padding-bottom:8px;margin-bottom:10px'><b style='color:#115e59;font-size:15px'>📘 دليل تشغيل الكنترول السريع (القرار 137)</b><button onclick='document.getElementById(\"cgModal\").style.display=\"none\"' style='background:#dc2626;color:#fff;border:0;border-radius:6px;padding:3px 10px;cursor:pointer'>✖</button></div>"
+          +"<div style='font-size:12.5px;line-height:1.8'>"
+          +"<div><b>1️⃣ الطلاب والجلوس:</b> استورد ملف (.json)، حدد بداية الجلوس، واضغط توليد الجلوس وطباعة البطاقات.</div>"
+          +"<div><b>2️⃣ اللجان (20+20):</b> تقسيم اللجان المزدوجة، طباعة كشوف توقيع الملاحظين، وتوزيع الملاحظين على اللجان.</div>"
+          +"<div><b>3️⃣ التقييمات (12 أسبوع) والرصد:</b> رصد أسابيع الترم وترحيل المتوسط لشيت الرصد، ثم رصد كل مادة (أو رصد التحريري 30 بالرقم السري في تبويب 9).</div>"
+          +"<div><b>4️⃣ الشيت والأوائل والرأفة والشهادات:</b> استخراج شيت الكنترول، العشرة الأوائل، منح الرأفة القانونية آخر العام، وطباعة الشهادات.</div>"
+          +"</div></div>";
+        document.body.appendChild(m);
+      }else{m.style.display="flex";}
+    };
+    hd.appendChild(bg);
+  }
+  var s7=document.getElementById("s7");
+  if(s7 && !document.getElementById("obsBtn")){
+    var r7=s7.querySelector(".row");
+    var bo=document.createElement("button");
+    bo.id="obsBtn";bo.className="btn";bo.style.cssText="background:#d97706";
+    bo.textContent="👨‍🏫 توزيع الملاحظين على اللجان";
+    bo.onclick=function(){
+      var g1=db.sts.filter(function(x){return x.cls.indexOf("1/")===0;});
+      var g2=db.sts.filter(function(x){return x.cls.indexOf("2/")===0;});
+      var mx=Math.max(Math.ceil(g1.length/20),Math.ceil(g2.length/20));
+      if(!mx)return alert("استورد الطلاب أولاً!");
+      var tNames=prompt("أدخل أسماء المعلمين الملاحظين مفصولة بفاصلة (،) لتوزيعهم بالتناوب العادل على اللجان الـ "+mx+":");
+      if(!tNames)return;
+      var tArr=tNames.split(/،|,|\n/).map(function(x){return x.trim();}).filter(Boolean);
+      if(tArr.length<2)return alert("أدخل اسمين على الأقل!");
+      var days=new Array("اليوم الأول","اليوم الثاني","اليوم الثالث","اليوم الرابع","اليوم الخامس","اليوم السادس");
+      var h="<h3 style='text-align:center'>جدول توزيع الملاحظين على اللجان (بالتناوب العادل) — مدرسة الشيخ جاد الحق الإعدادية بنين</h3><table><tr><th>اللجنة</th>"+days.map(function(d){return"<th>"+d+"</th>";}).join("")+"</tr>";
+      for(var c=0;c<mx;c++){
+        h+="<tr><td><b>لجنة "+(c+1)+"</b></td>";
+        for(var d=0;d<days.length;d++){
+          var idx1=(c*2+d)%tArr.length,idx2=(c*2+1+d)%tArr.length;
+          h+="<td>"+tArr.slice(idx1,idx1+1).pop()+"<br>+ "+tArr.slice(idx2,idx2+1).pop()+"</td>";
+        }
+        h+="</tr>";
+      }
+      h+="</table><br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>رئيس الكنترول: ................</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div>";
+      var w=window.open("","","width=950,height=750");
+      w.document.write("<html dir='rtl'><head><title>توزيع الملاحظين</title><style>body{font-family:Tahoma;padding:15px}table{width:100%;border-collapse:collapse;font-size:11px;text-align:center}th,td{border:1px solid #000;padding:5px}th{background:#eee}</style></head><body>"+h+"</body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r7.appendChild(bo);
+  }
+})();
+
+  ;(function(){
+  var oldGetSum=window.getSum;
+  window.getSum=function(st){
+    var res=oldGetSum(st);
+    var tm=document.getElementById("termSel").value;
+    if(tm==="t2" && db.raafa && db.raafa[st.seat]){
+      var rMap=db.raafa[st.seat],newTot=0,newFails=new Array();
+      SUBS.forEach(function(s){
+        var add=Number(rMap[s.id]||0);
+        if(add>0){
+          res.res[s.id].f=Math.round((res.res[s.id].f+add)*10)/10;
+          res.res[s.id].ok=true;
+          res.res[s.id].raf=add;
+        }
+        if(s.tot)newTot+=res.res[s.id].f;
+        if(!res.res[s.id].ok)newFails.push(s.n+(res.res[s.id].abs?" (غ)":""));
+      });
+      res.tot=Math.round(newTot*10)/10;
+      res.pct=res.mx?Math.round((res.tot/res.mx)*1000)/10:0;
+      res.fls=newFails;
+      res.ok=newFails.length===0;
+      res.hasRaf=true;
+    }
+    return res;
+  };
+  var b4=document.getElementById("raafaBtn");
+  if(b4){
+    var origClick=b4.onclick;
+    b4.onclick=function(){
+      origClick();
+      var box=document.getElementById("raafaBox");
+      if(box && box.querySelector("table")){
+        var g=document.getElementById("g4").value;
+        var btnApp=document.createElement("button");
+        btnApp.className="btn";btnApp.style.cssText="background:#16a34a;margin-top:8px";
+        btnApp.textContent="✔ منح درجات الرأفة القانونية واعتماد النجاح في الشيت والشهادات";
+        btnApp.onclick=function(){
+          if(!confirm("هل تؤكد منح درجات الرأفة القانونية للطلاب المستحقين واعتماد نجاحهم في الشيت والشهادات؟"))return;
+          if(!db.raafa)db.raafa={};
+          var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;});
+          ls.forEach(function(st){
+            var sm=oldGetSum(st);
+            if(!sm.ok){
+              var need=0,okEx=true,mp={};
+              SUBS.forEach(function(s){
+                var k=st.seat+"_"+s.id,r1=calc(db.mk.t1[k],s),r2=calc(db.mk.t2[k],s);
+                var sumF=Math.round((r1.f+r2.f)*10)/10,minY=s.min*2;
+                if(r1.abs||r2.abs||!r2.ok)okEx=false;
+                if(sumF<minY){var df=Math.round((minY-sumF)*10)/10;need+=df;mp[s.id]=df;}
+              });
+              if(okEx && need>0 && need<=Math.round(sm.mx*0.05))db.raafa[st.seat]=mp;
+            }
+          });
+          sv();drawAll();
+          alert("✅ تم منح درجات الرأفة واعتماد النجاح في شيت الكنترول والشهادات بنجاح!");
+        };
+        box.appendChild(btnApp);
+      }
+    };
+  }
+})();
+
 </script></body></html>
