@@ -218,4 +218,59 @@ window.applyGpRange=function(startIdx,cnt){
   alert("✅ تم اعتماد الأرقام السرية للمجموعة من ("+stV+") إلى ("+enV+") بنجاح!");
 };
 
+  ;(function(){
+  var s9=document.getElementById("s9");
+  if(!s9)return;
+  var inp=document.getElementById("secStartIn");
+  if(inp){inp.value="";inp.placeholder="اكتب أول رقم سري";}
+  var old=document.getElementById("grpGuideBtn");
+  if(old)old.remove();
+  var row=s9.querySelector(".row");
+  var b=document.createElement("button");
+  b.id="grpGuideBtn";b.className="btn";b.style.cssText="background:#7c3aed";
+  b.textContent="📋 تحديد بداية ونهاية السري لكل مجموعة";
+  b.onclick=function(){
+    var box=document.getElementById("grpBox");
+    if(!box){
+      box=document.createElement("div");box.id="grpBox";
+      box.style.cssText="background:#f5f3ff;border:2px solid #7c3aed;border-radius:10px;padding:12px;margin:8px 0";
+      s9.insertBefore(box,s9.lastElementChild);
+    }
+    var g=document.getElementById("g9").value;
+    var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).slice().sort(function(a,b){return a.seat-b.seat;});
+    if(!ls.length)return alert("استورد الطلاب أولاً من تبويب 1!");
+    var h="<div class='row' style='justify-content:space-between;margin-bottom:8px'><b>📋 حدد بداية ونهاية السري لكل مجموعة (20 طالبًا):</b><button class='btn' style='background:#dc2626;padding:4px 10px' onclick='document.getElementById(\"grpBox\").style.display=\"none\"'>✖ إغلاق</button></div><table><tr><th>المجموعة</th><th>من جلوس</th><th>إلى جلوس</th><th>العدد</th><th>من سري (البداية)</th><th>إلى سري (النهاية)</th><th>تطبيق</th></tr>";
+    for(var i=0;i<ls.length;i+=20){
+      var gp=ls.slice(i,i+20),gNum=(i/20)+1,cnt=gp.length;
+      var stS=gp.slice(0,1).pop().sec||"",enS=gp.slice(-1).pop().sec||"";
+      h+="<tr><td><b>مجموعة "+gNum+"</b></td><td>"+gp.slice(0,1).pop().seat+"</td><td>"+gp.slice(-1).pop().seat+"</td><td>"+cnt+"</td>"
+        +"<td><input type='number' id='gpSt_"+i+"' value='"+stS+"' placeholder='البداية' style='width:85px;background:#fefce8' oninput='syncGpEnd("+i+","+cnt+")'></td>"
+        +"<td><input type='number' id='gpEn_"+i+"' value='"+enS+"' placeholder='النهاية' style='width:85px;background:#fefce8' oninput='syncGpSt("+i+","+cnt+")'></td>"
+        +"<td><button class='btn' style='padding:4px 10px' onclick='applyGpRange("+i+","+cnt+")'>✔ تطبيق</button></td></tr>";
+    }
+    h+="</table>";box.innerHTML=h;box.style.display="block";
+  };
+  row.appendChild(b);
+})();
+window.syncGpEnd=function(i,cnt){
+  var v=parseInt(document.getElementById("gpSt_"+i).value,10);
+  if(!isNaN(v))document.getElementById("gpEn_"+i).value=v+cnt-1;
+};
+window.syncGpSt=function(i,cnt){
+  var v=parseInt(document.getElementById("gpEn_"+i).value,10);
+  if(!isNaN(v))document.getElementById("gpSt_"+i).value=v-cnt+1;
+};
+window.applyGpRange=function(startIdx,cnt){
+  var g=document.getElementById("g9").value;
+  var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).slice().sort(function(a,b){return a.seat-b.seat;});
+  var stV=parseInt(document.getElementById("gpSt_"+startIdx).value,10);
+  var enV=parseInt(document.getElementById("gpEn_"+startIdx).value,10);
+  if(isNaN(stV)||isNaN(enV))return alert("اكتب رقم البداية أو النهاية أولاً!");
+  var step=(enV>=stV)?1:-1;
+  var gp=ls.slice(startIdx,startIdx+cnt);
+  gp.forEach(function(st,idx){st.sec=stV+(idx*step);});
+  sv();drwSec();document.getElementById("grpGuideBtn").click();
+  alert("✅ تم اعتماد الأرقام السرية للمجموعة من ("+stV+") إلى ("+enV+")!");
+};
+
 </script></body></html>
