@@ -367,4 +367,66 @@ window.applyGpRange=function(startIdx,cnt){
   }
 })();
 
+
+  ;(function(){
+  window.drawSt=function(){
+    var c=document.getElementById("c1").value,ls=db.sts.filter(function(x){return x.cls===c;});
+    var h="<tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>اللجنة</th></tr>";
+    ls.forEach(function(st,i){h+="<tr><td>"+(i+1)+"</td><td><b>"+st.seat+"</b></td><td style='text-align:right;padding-right:8px'>"+st.name+"</td><td><b>لجنة "+(st.com||1)+"</b></td></tr>";});
+    document.getElementById("tSt").innerHTML=h;
+  };
+  window.drawComs=function(){
+    var g1=db.sts.filter(function(x){return x.cls.indexOf("1/")===0;}),g2=db.sts.filter(function(x){return x.cls.indexOf("2/")===0;});
+    var n1=Math.ceil(g1.length/20),n2=Math.ceil(g2.length/20),mx=Math.max(n1,n2);
+    document.getElementById("comStat").textContent="📊 إجمالي اللجان المطلوبة: "+mx+" لجنة مزدوجة ("+n1+" لجنة أولى إعدادي + "+n2+" لجنة ثانية إعدادي)";
+    var h="";
+    for(var i=1;i<=mx;i++){
+      var l1=g1.slice((i-1)*20,i*20),l2=g2.slice((i-1)*20,i*20);
+      h+="<div class='com-box'><div style='display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px;font-weight:bold'><span>إدارة غرب المنصورة — مدرسة الشيخ جاد الحق</span><span style='color:#1e3a8a;font-size:15px'>📋 كشف مناداة لجنة رقم ("+i+")</span><span>الإجمالي: "+(l1.length+l2.length)+" طالبًا</span></div><div class='com-cols'>"
+        +"<div><b style='color:#1e3a8a'>الصف الأول الإعدادي ("+l1.length+" طالب):</b><table><tr><th>م</th><th>جلوس</th><th>اسم الطالب</th><th>اللجنة</th></tr>"+l1.map(function(st,idx){return"<tr><td>"+(idx+1)+"</td><td><b>"+st.seat+"</b></td><td style='text-align:right'>"+st.name+"</td><td>لجنة "+i+"</td></tr>";}).join("")+"</table></div>"
+        +"<div><b style='color:#166534'>الصف الثاني الإعدادي ("+l2.length+" طالب):</b><table><tr><th>م</th><th>جلوس</th><th>اسم الطالب</th><th>اللجنة</th></tr>"+l2.map(function(st,idx){return"<tr><td>"+(idx+1)+"</td><td><b>"+st.seat+"</b></td><td style='text-align:right'>"+st.name+"</td><td>لجنة "+i+"</td></tr>";}).join("")+"</table></div></div></div>";
+    }
+    document.getElementById("comBox").innerHTML=h;
+  };
+  window.drawSh=function(){
+    var g=document.getElementById("g3").value,ls=db.sts.filter(function(x){return g==="all"||x.cls.indexOf(g+"/")===0;});
+    var h="<tr><th>جلوس</th><th>اللجنة</th><th>اسم الطالب</th>"+SUBS.map(function(s){return"<th>"+s.n+"</th>";}).join("")+"<th>المجموع</th><th>النسبة</th><th>النتيجة</th></tr>";
+    ls.forEach(function(st){
+      var sm=getSum(st);
+      h+="<tr><td>"+st.seat+"</td><td>لجنة "+(st.com||1)+"</td><td style='text-align:right;padding-right:6px'>"+st.name+"</td>"
+        +SUBS.map(function(s){var cell=sm.res[s.id];return"<td class='"+(cell.ok?"":"fail")+"'>"+(cell.abs?"غ":cell.f)+"</td>";}).join("")
+        +"<td><b>"+sm.tot+"</b></td><td><b>"+sm.pct+"%</b></td><td class='"+(sm.ok?"pass":"fail")+"'>"+(sm.ok?"ناجح":"دور ثانٍ: "+sm.fls.join("، "))+"</td></tr>";
+    });
+    document.getElementById("tSh").innerHTML=h;
+  };
+  window.drawTop=function(){
+    var g=document.getElementById("g4").value,ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).map(getSum);
+    var tops=ls.slice().sort(function(a,b){return b.tot-a.tot;}).slice(0,10);
+    document.getElementById("tTop").innerHTML="<tr><th>الترتيب</th><th>جلوس</th><th>الاسم</th><th>اللجنة</th><th>المجموع</th><th>النسبة</th></tr>"+tops.map(function(x,i){return"<tr style='background:#fefce8'><td><b>"+(i+1)+"</b></td><td>"+x.st.seat+"</td><td>"+x.st.name+"</td><td>لجنة "+(https://st.com||1)+"</td><td><b>"+x.tot+"</b></td><td><b>"+x.pct+"%</b></td></tr>";}).join("");
+    var fls=ls.filter(function(x){return!x.ok;});
+    document.getElementById("tFail").innerHTML="<tr><th>جلوس</th><th>الاسم</th><th>اللجنة</th><th>مواد الدور الثاني والغياب</th></tr>"+fls.map(function(x){return"<tr class='fail'><td>"+x.st.seat+"</td><td>"+x.st.name+"</td><td>لجنة "+(https://st.com||1)+"</td><td>"+x.fls.join(" ، ")+"</td></tr>";}).join("");
+  };
+  window.drawCert=function(){
+    var c=document.getElementById("c5").value,tm=document.getElementById("termSel").value,ls=db.sts.filter(function(x){return x.cls===c;}).map(getSum);
+    var ttl=tm==="t1"?"إخطار نتيجة الفصل الدراسي الأول 2026 / 2027":"إخطار نتيجة نهاية العام الدراسي 2026 / 2027";
+    document.getElementById("cBox").innerHTML=ls.map(function(sm){
+      var h="<div class='cert'><div style='display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px;font-weight:bold;font-size:12px'><div>إدارة غرب المنصورة التعليمية<br>مدرسة الشيخ جاد الحق الإعدادية بنين</div><div style='color:#1e3a8a;font-size:14px'>"+ttl+"</div><div>جلوس: "+sm.st.seat+"<br>لجنة: "+(https://st.com||1)+"</div></div><div style='margin-bottom:8px;font-size:13px'>اسم الطالب: <b>"+sm.st.name+"</b></div><table><tr><th>المادة</th>";
+      SUBS.forEach(function(s){h+="<th>"+s.n+"</th>";});
+      h+="<th>المجموع</th><th>النسبة</th></tr><tr><td>العظمى</td>";
+      SUBS.forEach(function(s){h+="<td>"+(tm==="t1"?s.max:s.max*2)+"</td>";});
+      h+="<td><b>"+sm.mx+"</b></td><td>100%</td></tr><tr><td>الدرجة</td>";
+      SUBS.forEach(function(s){var cell=sm.res[s.id];h+="<td class='"+(cell.ok?"":"fail")+"'><b>"+(cell.abs?"غ":cell.f)+"</b></td>";});
+      h+="<td><b>"+sm.tot+"</b></td><td><b>"+sm.pct+"%</b></td></tr></table><div style='display:flex;justify-content:space-between;margin-top:8px;font-weight:bold;font-size:12px'><div class='"+(sm.ok?"pass":"fail")+"' style='padding:4px 8px'>النتيجة: "+(sm.ok?"ناجح ومنقول للصف الأعلى":"له دور ثانٍ في: "+sm.fls.join("، "))+"</div><div>رئيس الكنترول: ............</div><div>مدير المدرسة: أ. ياسر عبد المحسن</div></div></div>";
+      return h;
+    }).join("");
+  };
+  window.prnSecKey=function(){
+    var g=document.getElementById("g9").value,ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).slice().sort(function(a,b){return a.seat-b.seat;});
+    var w=window.open("","","width=800,height=750");
+    w.document.write("<html dir='rtl'><head><title>مفتاح السري</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;text-align:center}th,td{border:1px solid #000;padding:5px}</style></head><body><h3 style='text-align:center'>مفتاح الجلوس بالسري</h3><table><tr><th>م</th><th>الجلوس</th><th>السري</th><th>الاسم</th><th>اللجنة</th></tr>"+ls.map(function(st,i){return"<tr><td>"+(i+1)+"</td><td>"+st.seat+"</td><td><b>"+st.sec+"</b></td><td>"+st.name+"</td><td>لجنة "+(st.com||1)+"</td></tr>";}).join("")+"</table></body></html>");
+    w.document.close();w.focus();setTimeout(function(){w.print();},300);
+  };
+  if(window.drawAll)drawAll();
+})();
+
 </script></body></html>
