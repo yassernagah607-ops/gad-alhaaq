@@ -36,6 +36,99 @@ function upBack(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.on
 
 ;(function(){try{var s2=document.getElementById("s2");if(s2&&!document.getElementById("subPills")){var bar=document.createElement("div");bar.id="subPills";bar.className="row np";bar.style.cssText="background:#f8fafc;padding:8px;border-radius:10px;border:1px solid #cbd5e1";var hdr=document.createElement("div");hdr.id="subWinHdr";hdr.style.cssText="background:#1e3a8a;color:#fff;padding:10px 14px;border-radius:10px;font-weight:bold;font-size:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px";var prnBtn=document.createElement("button");prnBtn.className="btn np";prnBtn.style.cssText="background:#0f172a";prnBtn.textContent="🖨️ طباعة كشف رصد المادة المعتمد";prnBtn.onclick=function(){var c=document.getElementById("c2").value,sid=document.getElementById("sub2").value,tm=document.getElementById("termSel").value,s=SUBS.find(function(x){return x.id===sid;}),tName=tm==="t1"?"الفصل الدراسي الأول 2026 / 2027":"الفصل الدراسي الثاني 2026 / 2027",tbl=document.getElementById("tMk").cloneNode(true);tbl.querySelectorAll("input").forEach(function(inp){var td=inp.parentElement;td.textContent=inp.value;});var w=window.open("","","width=900,height=750");w.document.write("<html dir='rtl'><head><title>كشف رصد مادة "+s.n+"</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}th,td{border:1px solid #000;padding:5px}th{background:#eee}</style></head><body><div style='display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px;font-weight:bold'><div>إدارة غرب المنصورة التعليمية<br>مدرسة الشيخ جاد الحق الإعدادية بنين</div><div style='text-align:center;font-size:15px'>شيت رصد درجات مادة: "+s.n+"<br><span style='font-size:12px'>"+tName+" | فصل: "+c+"</span></div><div>النهاية العظمى: "+s.max+"<br>النهاية الصغرى: "+s.min+"</div></div><table>"+tbl.innerHTML+"</table><div style='display:flex;justify-content:space-between;margin-top:25px;font-weight:bold;font-size:12px'><div>مقدّر الدرجات<br><br>................</div><div>المراجع<br><br>................</div><div>رئيس الكنترول<br><br>................</div><div>مدير المدرسة<br><br>أ. ياسر عبد المحسن</div></div></body></html>");w.document.close();w.focus();setTimeout(function(){w.print();},300);};var oldDrawMk=window.drawMk;window.drawMk=function(){if(oldDrawMk)oldDrawMk();var sid=document.getElementById("sub2").value,c=document.getElementById("c2").value,s=SUBS.find(function(x){return x.id===sid;});if(s){hdr.innerHTML="<span>📘 نافذة رصد مادة: <b style='color:#facc15'>"+s.n+"</b> | فصل: <b>"+c+"</b> (العظمى: "+s.max+" — الصغرى: "+s.min+")</span>";hdr.appendChild(prnBtn);}bar.innerHTML="";SUBS.forEach(function(sb){var btn=document.createElement("button");btn.type="button";btn.textContent=sb.n;btn.style.cssText="padding:6px 10px;border-radius:8px;border:1px solid #94a3b8;cursor:pointer;font-weight:bold;font-size:12px;"+(sb.id===sid?"background:#1e3a8a;color:#fff;border-color:#1e3a8a":"background:#fff;color:#0f172a");btn.onclick=function(){document.getElementById("sub2").value=sb.id;window.drawMk();};bar.appendChild(btn);});};s2.insertBefore(hdr,s2.children[1]);s2.insertBefore(bar,hdr);}}catch(e){}})();
 
-;(function(){try{var s9=document.getElementById("s9");if(s9&&!document.getElementById("kotBtn")){var row=s9.querySelector(".row"),b=document.createElement("button");b.id="kotBtn";b.className="btn";b.style.cssText="background:#d97706";b.textContent="🃏 كوتشينة السري (خلط المجموعات)";b.onclick=function(){var g=document.getElementById("g9").value,stInp=document.getElementById("secStartIn"),stNum=stInp?parseInt(stInp.value,10):527;if(isNaN(stNum))stNum=527;var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).slice().sort(function(a,b){return a.seat-b.seat;});if(!ls.length)return alert("❌ استورد الطلاب أولاً!");var grps=new Array();for(var i=0;i<ls.length;i+=20)grps.push(ls.slice(i,i+20));var l=0,r=grps.length-1,cur=stNum,order=new Array();while(l<=r){order.push(grps.slice(l,l+1).pop());l++;if(l<=r){order.push(grps.slice(r,r+1).pop());r--;}}order.forEach(function(grp){grp.forEach(function(st){st.sec=cur++;});});sv();drwSec();alert("✅ تم خلط كوتشينة السري بالمكنة من ("+stNum+") إلى ("+(cur-1)+")!");};row.appendChild(b);}}catch(e){}})();
+;(function(){
+  var t=document.querySelector(".tabs");
+  var a=document.querySelector(".app");
+  if(t && a && !document.getElementById("s9")){
+    var b=document.createElement("button");
+    b.className="tab";
+    b.textContent="9. الرصد السري (30)";
+    b.onclick=function(){
+      tab(9,b);
+      if(window.drwSec)drwSec();
+    };
+    t.appendChild(b);
+    var s9=document.createElement("div");
+    s9.id="s9";
+    s9.className="scr";
+    s9.innerHTML="<div class='row' style='background:#fef2f2;padding:10px;border-radius:10px'>"
+      +"<b>🔐 الرصد السري:</b>"
+      +"<select id='g9' onchange='drwSec()'><option value='1'>الصف الأول</option><option value='2'>الصف الثاني</option></select>"
+      +"<select id='sub9' onchange='drwSec()'></select>"
+      +"<input type='number' id='secStartIn' value='527' style='max-width:95px;background:#fefce8'>"
+      +"<button class='btn' style='background:#d97706' onclick='genKot()'>🃏 كوتشينة السري</button>"
+      +"<button class='btn' style='background:#0f172a' onclick='prnSecKey()'>🗝️ مفتاح السري</button>"
+      +"<button class='btn' style='background:#0284c7' onclick='prnMch()'>🖨️ ترتيب المكنة</button>"
+      +"<button class='btn' style='background:#16a34a' onclick='sv();alert(\"تم الحفظ\")'>💾 حفظ</button>"
+      +"</div><div style='overflow-x:auto'><table id='tSec'></table></div>";
+    a.insertBefore(s9,a.lastElementChild);
+  }
+})();
+
+ window.genKot=function(){
+  var g=document.getElementById("g9").value;
+  var stNum=parseInt(document.getElementById("secStartIn").value,10)||527;
+  var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;})
+    .slice().sort(function(a,b){return a.seat-b.seat;});
+  if(!ls.length)return alert("استورد الطلاب أولاً!");
+  var grps=new Array();
+  for(var i=0;i<ls.length;i+=20)grps.push(ls.slice(i,i+20));
+  var l=0,r=grps.length-1,cur=stNum,ord=new Array();
+  while(l<=r){
+    ord.push(grps.slice(l,l+1).pop());l++;
+    if(l<=r){ord.push(grps.slice(r,r+1).pop());r--;}
+  }
+  ord.forEach(function(gp){gp.forEach(function(st){st.sec=cur++;});});
+  sv();drwSec();
+  alert("تم خلط كوتشينة السري من "+stNum+" إلى "+(cur-1));
+};
+window.drwSec=function(){
+  var s9=document.getElementById("sub9");
+  if(s9&&!s9.innerHTML)s9.innerHTML=SUBS.map(function(s){return"<option value='"+s.id+"'>"+s.n+"</option>";}).join("");
+  var g=document.getElementById("g9").value,sid=s9.value,tm=document.getElementById("termSel").value;
+  var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;});
+  ls.forEach(function(st,i){if(!st.sec)st.sec=527+i;});
+  var sr=ls.slice().sort(function(a,b){return a.sec-b.sec;});
+  var h="<tr><th>م</th><th>الرقم السري</th><th>التحريري (30 أو غ)</th><th>الحالة</th></tr>";
+  sr.forEach(function(st,i){
+    var k=st.seat+"_"+sid,raw=(db.mk[tm]&&db.mk[tm][k])||{},ex=(raw.ex!==undefined?raw.ex:"");
+    var ab=String(ex).trim()==="غ",en=ab?0:Number(ex||0);
+    var tx=ex===""?"—":(ab?"غائب":(en>=9?"ناجح":"دون 30%"));
+    h+="<tr><td>"+(i+1)+"</td><td><input type='number' style='width:80px' value='"+st.sec+"' onchange='updSecNum("+st.seat+",this.value)'></td>"
+      +"<td><input type='text' style='width:70px' value='"+ex+"' onchange=\"setSecMk("+st.seat+",'"+sid+"',this)\"></td>"
+      +"<td class='"+(ex===""?"":(ab||en<9?"fail":"pass"))+"'>"+tx+"</td></tr>";
+  });
+  document.getElementById("tSec").innerHTML=h;
+};
+
+  window.updSecNum=function(seat,val){
+  var st=db.sts.find(function(x){return x.seat===seat;});
+  if(st&&val){st.sec=Number(val);sv();}
+};
+window.setSecMk=function(seat,sid,inp){
+  var v=String(inp.value).trim();
+  if(v!=="غ"&&v!==""){
+    var n=Number(v);
+    if(isNaN(n)||n<0||n>30){alert("الدرجة من 0 إلى 30 أو غ!");inp.value="";return;}
+  }
+  var tm=document.getElementById("termSel").value,k=seat+"_"+sid;
+  if(!db.mk[tm])db.mk[tm]={};
+  if(!db.mk[tm][k])db.mk[tm][k]={};
+  db.mk[tm][k].ex=v;sv();drwSec();
+};
+window.prnSecKey=function(){
+  var g=document.getElementById("g9").value;
+  var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).slice().sort(function(a,b){return a.seat-b.seat;});
+  var w=window.open("","","width=800,height=750");
+  w.document.write("<html dir='rtl'><head><title>مفتاح السري</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;text-align:center}th,td{border:1px solid #000;padding:5px}</style></head><body><h3 style='text-align:center'>مفتاح الجلوس بالسري</h3><table><tr><th>م</th><th>الجلوس</th><th>السري</th><th>الاسم</th><th>الفصل</th></tr>"+ls.map(function(st,i){return"<tr><td>"+(i+1)+"</td><td>"+st.seat+"</td><td><b>"+st.sec+"</b></td><td>"+st.name+"</td><td>"+st.cls+"</td></tr>";}).join("")+"</table></body></html>");
+  w.document.close();w.focus();setTimeout(function(){w.print();},300);
+};
+window.prnMch=function(){
+  var g=document.getElementById("g9").value;
+  var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).slice().sort(function(a,b){return a.sec-b.sec;});
+  var w=window.open("","","width=800,height=750");
+  w.document.write("<html dir='rtl'><head><title>ترتيب المكنة</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;text-align:center}th,td{border:1px solid #000;padding:5px}</style></head><body><h3 style='text-align:center'>ترتيب الختم بالمكنة</h3><table><tr><th>م</th><th>السري</th><th>الجلوس</th><th>اللجنة</th><th>الاسم</th></tr>"+ls.map(function(st,i){return"<tr><td>"+(i+1)+"</td><td><b>"+st.sec+"</b></td><td>"+st.seat+"</td><td>"+(st.com||1)+"</td><td>"+st.name+"</td></tr>";}).join("")+"</table></body></html>");
+  w.document.close();w.focus();setTimeout(function(){w.print();},300);
+};
 
 </script></body></html>
