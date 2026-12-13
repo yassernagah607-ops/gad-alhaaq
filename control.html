@@ -589,18 +589,59 @@ window.applyGpRange=function(startIdx,cnt){
 })();
 
 
+;(function(){
+  var s1=document.getElementById("s1");
+  if(s1 && !document.getElementById("manBox")){
+    var box=document.createElement("div");box.id="manBox";box.className="row";
+    box.style.cssText="background:#fefce8;padding:8px 10px;border-radius:8px;border:1px solid #facc15";
+    box.innerHTML="<b>➕ إضافة طالب يدويًا للفصل:</b><input type='text' id='newStNm' placeholder='اكتب اسم الطالب رباعيًا...' style='min-width:220px'><button class='btn' style='background:#0284c7' onclick='addOneSt()'>➕ إضافة الطالب</button>";
+    s1.insertBefore(box,document.getElementById("tSt"));
+  }
+  window.addOneSt=function(){
+    var inp=document.getElementById("newStNm"),nm=inp.value.trim();
+    if(!nm)return alert("اكتب اسم الطالب أولاً!");
+    var c=document.getElementById("c1").value;
+    db.sts.push({name:nm,cls:c,seat:0,com:1});
+    inp.value="";makeSeats();
+    alert("✅ تم إضافة الطالب ("+nm+") بنجاح!");
+  };
+  window.drawSt=function(){
+    var c=document.getElementById("c1").value,ls=db.sts.filter(function(x){return x.cls===c;});
+    var h="<tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>اللجنة</th><th>حذف</th></tr>";
+    ls.forEach(function(st,i){
+      h+="<tr><td>"+(i+1)+"</td><td><b>"+st.seat+"</b></td><td style='text-align:right;padding-right:8px'>"+st.name+"</td>"
+        +"<td><b>لجنة "+(st["com"]||1)+"</b></td>"
+        +"<td><button style='background:#dc2626;color:#fff;border:0;border-radius:4px;padding:2px 8px;cursor:pointer' onclick='delOneSt("+st.seat+")'>✖ حذف</button></td></tr>";
+    });
+    document.getElementById("tSt").innerHTML=h;
+  };
+  window.delOneSt=function(seat){
+    var st=db.sts.find(function(x){return x.seat===seat;});
+    if(!st || !confirm("هل تريد حذف الطالب ("+st.name+") نهائيًا؟"))return;
+    db.sts=db.sts.filter(function(x){return x.seat!==seat;});
+    sv();drawAll();
+  };
+  if(window.drawSt)drawSt();
+})();
+
   ;(function(){
-  var s10=document.getElementById("s10");
-  if(s10){
-    var bTag=s10.querySelector("b");
-    if(bTag)bTag.textContent="🔬 رصد الامتحان العملي (عملي العلوم 14 درجة + عملي الحاسب الآلي 10 درجات):";
+  var tabs=document.querySelector(".tabs"),app=document.querySelector(".app");
+  if(tabs && app && !document.getElementById("s10")){
+    var b10=document.createElement("button");b10.className="tab";
+    b10.style.cssText="background:#0d9488;color:#fff;border-right:2px solid #facc15";
+    b10.textContent="🔬 10. العملي (علوم 14 وحاسب 10)";
+    b10.onclick=function(){tab(10,b10);drwPrac();};
+    tabs.appendChild(b10);
+    var s10=document.createElement("div");s10.id="s10";s10.className="scr";
+    s10.innerHTML="<div class='row' style='background:#f0fdfa;padding:10px;border-radius:10px;border:2px solid #0d9488'><b style='color:#115e59'>🔬 رصد الامتحان العملي (العلوم 14 + الحاسب 10):</b><select id='c10' onchange='drwPrac()'></select><button class='btn' style='background:#0d9488' onclick='sv();alert(\"✅ تم حفظ العملي!\")'>💾 حفظ العملي</button><button class='btn' style='background:#0f172a' onclick='prnPrac()'>🖨️ طباعة كشف العملي</button></div><div style='overflow-x:auto'><table id='tPrac'></table></div>";
+    app.insertBefore(s10,app.lastElementChild);
   }
   window.drwPrac=function(){
     var c10=document.getElementById("c10");
     if(c10 && !c10.innerHTML)c10.innerHTML=CLS.map(function(c){return"<option value='"+c+"'>فصل "+c+"</option>";}).join("");
     var c=c10.value,tm=document.getElementById("termSel").value,ls=db.sts.filter(function(x){return x.cls===c;});
     if(!db.prac)db.prac={t1:{},t2:{}};if(!db.prac[tm])db.prac[tm]={};
-    var h="<tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>اللجنة</th><th>عملي العلوم (من 14 أو غ)</th><th>عملي الحاسب الآلي (من 10 أو غ)</th></tr>";
+    var h="<tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>اللجنة</th><th>عملي العلوم (من 14 أو غ)</th><th>عملي الحاسب (من 10 أو غ)</th></tr>";
     ls.forEach(function(st,i){
       var p=db.prac[tm][st.seat]||{};
       h+="<tr><td>"+(i+1)+"</td><td><b>"+st.seat+"</b></td><td style='text-align:right;padding-right:8px'><b>"+st.name+"</b></td><td>لجنة "+(st["com"]||1)+"</td>"
@@ -613,7 +654,7 @@ window.applyGpRange=function(startIdx,cnt){
     var v=String(inp.value).trim();
     if(v!=="غ" && v!==""){
       var n=Number(v);
-      if(isNaN(n)||n<0||n>mx){alert("⚠️ الحد الأقصى لدرجة العملي في هذه المادة هو ("+mx+") أو حرف (غ)!");inp.value="";return;}
+      if(isNaN(n)||n<0||n>mx){alert("⚠️ الحد الأقصى هو ("+mx+") أو حرف (غ)!");inp.value="";return;}
     }
     var tm=document.getElementById("termSel").value;
     if(!db.prac)db.prac={t1:{},t2:{}};if(!db.prac[tm])db.prac[tm]={};if(!db.prac[tm][seat])db.prac[tm][seat]={};
@@ -623,10 +664,9 @@ window.applyGpRange=function(startIdx,cnt){
     var c=document.getElementById("c10").value,tm=document.getElementById("termSel").value,ls=db.sts.filter(function(x){return x.cls===c;});
     var w=window.open("","","width=850,height=750");
     var rows=ls.map(function(st,i){var p=(db.prac&&db.prac[tm]&&db.prac[tm][st.seat])||{};return"<tr><td>"+(i+1)+"</td><td><b>"+st.seat+"</b></td><td style='text-align:right'>"+st.name+"</td><td>لجنة "+(st["com"]||1)+"</td><td><b>"+(p.sc||"—")+"</b></td><td><b>"+(p.it||"—")+"</b></td></tr>";}).join("");
-    w.document.write("<html dir='rtl'><head><title>كشف العملي</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}th,td{border:1px solid #000;padding:5px}th{background:#eee}</style></head><body><h3 style='text-align:center'>كشف درجات الامتحان العملي (العلوم 14 درجة + الحاسب الآلي 10 درجات) — فصل "+c+"<br>مدرسة الشيخ جاد الحق الإعدادية بنين</h3><table><tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>اللجنة</th><th>عملي العلوم (14)</th><th>عملي الحاسب الآلي (10)</th></tr>"+rows+"</table><br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>معلم العلوم: ............</span><span>معلم الحاسب: ............</span><span>رئيس الكنترول: ............</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div></body></html>");
+    w.document.write("<html dir='rtl'><head><title>كشف العملي</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}th,td{border:1px solid #000;padding:5px}th{background:#eee}</style></head><body><h3 style='text-align:center'>كشف درجات الامتحان العملي (العلوم 14 + الحاسب 10) — فصل "+c+"<br>مدرسة الشيخ جاد الحق الإعدادية بنين</h3><table><tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>اللجنة</th><th>عملي العلوم (14)</th><th>عملي الحاسب (10)</th></tr>"+rows+"</table></body></html>");
     w.document.close();w.focus();setTimeout(function(){w.print();},300);
   };
-  if(window.drwPrac)drwPrac();
 })();
 
 </script></body></html>
