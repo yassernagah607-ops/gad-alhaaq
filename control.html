@@ -962,4 +962,55 @@ window.applyGpRange=function(startIdx,cnt){
   }
 })();
 
+
+  ;(function(){
+  var s3=document.getElementById("s3");
+  if(s3 && !document.getElementById("auditBtn")){
+    var r3=s3.querySelector(".row");
+    var ba=document.createElement("button");
+    ba.id="auditBtn";ba.className="btn";ba.style.cssText="background:#dc2626";
+    ba.textContent="🛡️ مدقق سلامة الرصد الآلي";
+    ba.onclick=function(){
+      var tm=document.getElementById("termSel").value,errs=new Array();
+      db.sts.forEach(function(st){
+        SUBS.forEach(function(s){
+          var raw=(db.mk[tm]&&db.mk[tm][st.seat+"_"+s.id])||{};
+          if(raw.ex===undefined || raw.ex==="")errs.push("جلوس "+st.seat+" ("+st.name+"): ناقص تحريري "+s.n);
+        });
+      });
+      if(!errs.length)return alert("✅ ممتاز! جميع درجات التحريري مرصودة بالكامل ولا توجد أي خانات منسية.");
+      alert("⚠️ تنبيه المدقق الآلي (يوجد "+errs.length+" خانة غير مرصودة):\n\n"+errs.slice(0,15).join("\n")+(errs.length>15?"\n... وغيرها":""));
+    };
+    r3.appendChild(ba);
+  }
+  var s7=document.getElementById("s7");
+  if(s7 && !document.getElementById("envBtn")){
+    var r7=s7.querySelector(".row");
+    var be=document.createElement("button");
+    be.id="envBtn";be.className="btn";be.style.cssText="background:#0f766e";
+    be.textContent="📦 محضر تسليم مظاريف الإجابة";
+    be.onclick=function(){
+      var subNm=prompt("اكتب اسم المادة الامتحانية (مثلاً: اللغة العربية):");
+      if(!subNm)return;
+      var subObj=SUBS.find(function(x){return x.n.indexOf(subNm.trim())!==-1;})||SUBS[0];
+      var tm=document.getElementById("termSel").value;
+      var g1=db.sts.filter(function(x){return x.cls.indexOf("1/")===0;});
+      var g2=db.sts.filter(function(x){return x.cls.indexOf("2/")===0;});
+      var mx=Math.max(Math.ceil(g1.length/20),Math.ceil(g2.length/20));
+      var h="<h3 style='text-align:center'>محضر استلام وتسليم مظاريف أوراق الإجابة — مادة: "+subNm+"<br>مدرسة الشيخ جاد الحق الإعدادية بنين</h3>"
+        +"<table><tr><th>اللجنة</th><th>عدد الأوراق المستلمة</th><th>عدد الغياب</th><th>توقيع الملاحظ المسلّم</th><th>توقيع عضو الكنترول المستلم</th><th>توقيع مقدر الدرجات</th></tr>";
+      for(var i=1;i<=mx;i++){
+        var lAll=g1.slice((i-1)*20,i*20).concat(g2.slice((i-1)*20,i*20));
+        var absN=lAll.filter(function(st){var raw=(db.mk[tm]&&db.mk[tm][st.seat+"_"+subObj.id])||{};return String(raw.ex||"").trim()==="غ";}).length;
+        h+="<tr><td><b>لجنة "+i+"</b></td><td><b>"+(lAll.length-absN)+"</b></td><td>"+absN+"</td><td>............</td><td>............</td><td>............</td></tr>";
+      }
+      h+="</table><br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>مسئول السري: ............</span><span>رئيس الكنترول: ............</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div>";
+      var w=window.open("","","width=900,height=750");
+      w.document.write("<html dir='rtl'><head><title>محضر المظاريف</title><style>body{font-family:Tahoma;padding:15px}table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}th,td{border:1px solid #000;padding:6px}th{background:#eee}</style></head><body>"+h+"</body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r7.appendChild(be);
+  }
+})();
+
 </script></body></html>
