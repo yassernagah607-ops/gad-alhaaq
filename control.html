@@ -1155,4 +1155,67 @@ window.applyGpRange=function(startIdx,cnt){
   if(window.drawSt)drawSt();
 })();
 
+  ;(function(){
+  function showComReport(html){
+    var s7=document.getElementById("s7");
+    var box=document.getElementById("comRepBox");
+    if(!box){
+      box=document.createElement("div");box.id="comRepBox";
+      box.style.cssText="background:#fff;border:2px solid #0f172a;border-radius:12px;padding:15px;margin:10px 0";
+      s7.insertBefore(box,document.getElementById("comBox"));
+    }
+    box.innerHTML="<div class='row np' style='justify-content:flex-end;margin-bottom:8px'>"
+      +"<button class='btn' style='background:#0f172a' onclick='printComRep()'>🖨️ طباعة هذا المحضر</button>"
+      +"<button class='btn' style='background:#dc2626' onclick='document.getElementById(\"comRepBox\").style.display=\"none\"'>✖ إغلاق</button></div>"
+      +"<div id='comRepBody'>"+html+"</div>";
+    box.style.display="block";
+  }
+  window.printComRep=function(){
+    var b=document.getElementById("comRepBody");if(!b)return;
+    var old=document.body.innerHTML;
+    document.body.innerHTML="<div style='padding:20px;direction:rtl;font-family:Tahoma'>"+b.innerHTML+"</div>";
+    window.print();
+    location.reload();
+  };
+  var bq=document.getElementById("openQBtn");
+  if(bq){
+    bq.onclick=function(){
+      var subNm=prompt("اكتب اسم المادة الامتحانية اليوم (مثلاً: اللغة العربية):");
+      if(!subNm)return;
+      var dt=new Date().toLocaleDateString("ar-EG");
+      var h="<div style='border:3px double #000;padding:18px;border-radius:10px;line-height:2;font-size:13px'>"
+        +"<div style='text-align:center;font-weight:bold;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px'>"
+        +"إدارة غرب المنصورة التعليمية — مدرسة الشيخ جاد الحق الإعدادية بنين<br><span style='font-size:16px'>محضر إثبات فتح مظروف أسئلة الامتحان</span></div>"
+        +"<p>إنه في يوم الموافق <b>("+dt+")</b> وفي تمام الساعة الثامنة وخمسين دقيقة صباحًا (قبل بدء اللجنة بعشر دقائق)، قامت اللجنة الثلاثية المشكلة أدناه بفحص مظروف أسئلة مادة: <b>("+subNm+")</b>، وتبيّن أن المظروف سليم ومغلق بالجمع الأحمر والأختام الرسمية، وتم فتحه في حضور السادة الموقّعين أدناه وتوزيع الأسئلة على اللجان في الموعد المحدد.</p>"
+        +"<table><tr><th>م</th><th>الاسم</th><th>الصفة باللجنة</th><th>التوقيع</th></tr>"
+        +"<tr><td>1</td><td>....................................</td><td>مراقب الدور</td><td>................</td></tr>"
+        +"<tr><td>2</td><td>....................................</td><td>أقدم الملاحظين</td><td>................</td></tr>"
+        +"<tr><td>3</td><td>....................................</td><td>عضو الكنترول</td><td>................</td></tr></table>"
+        +"<br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>رئيس الكنترول: ................</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div></div>";
+      showComReport(h);
+    };
+  }
+  var be=document.getElementById("envBtn");
+  if(be){
+    be.onclick=function(){
+      var subNm=prompt("اكتب اسم المادة الامتحانية (مثلاً: اللغة العربية):");
+      if(!subNm)return;
+      var subObj=SUBS.find(function(x){return x.n.indexOf(subNm.trim())!==-1;})||SUBS[0];
+      var tm=document.getElementById("termSel").value;
+      var g1=db.sts.filter(function(x){return x.cls.indexOf("1/")===0;});
+      var g2=db.sts.filter(function(x){return x.cls.indexOf("2/")===0;});
+      var mx=Math.max(Math.ceil(g1.length/20),Math.ceil(g2.length/20));
+      var h="<h3 style='text-align:center;margin:0 0 10px'>محضر استلام وتسليم مظاريف أوراق الإجابة — مادة: "+subNm+"<br>مدرسة الشيخ جاد الحق الإعدادية بنين</h3>"
+        +"<table><tr><th>اللجنة</th><th>عدد الأوراق المستلمة</th><th>عدد الغياب</th><th>توقيع الملاحظ المسلّم</th><th>توقيع عضو الكنترول المستلم</th><th>توقيع مقدر الدرجات</th></tr>";
+      for(var i=1;i<=mx;i++){
+        var lAll=g1.slice((i-1)*20,i*20).concat(g2.slice((i-1)*20,i*20));
+        var absN=lAll.filter(function(st){var raw=(db.mk[tm]&&db.mk[tm][st.seat+"_"+subObj.id])||{};return String(raw.ex||"").trim()==="غ";}).length;
+        h+="<tr><td><b>لجنة "+i+"</b></td><td><b>"+(lAll.length-absN)+"</b></td><td>"+absN+"</td><td>............</td><td>............</td><td>............</td></tr>";
+      }
+      h+="</table><br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>مسئول السري: ............</span><span>رئيس الكنترول: ............</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div>";
+      showComReport(h);
+    };
+  }
+})();
+
 </script></body></html>
