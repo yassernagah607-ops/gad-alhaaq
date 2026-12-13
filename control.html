@@ -669,4 +669,89 @@ window.applyGpRange=function(startIdx,cnt){
   };
 })();
 
+
+;(function(){
+  var s7=document.getElementById("s7");
+  if(s7 && !document.getElementById("absRepBtn")){
+    var r7=s7.querySelector(".row");
+    var ba=document.createElement("button");
+    ba.id="absRepBtn";ba.className="btn";ba.style.cssText="background:#dc2626";
+    ba.textContent="📝 محضر الغياب اليومي للجان";
+    ba.onclick=function(){
+      var subNm=prompt("اكتب اسم المادة الامتحانية اليوم (مثلاً: اللغة العربية):");
+      if(!subNm)return;
+      var subObj=SUBS.find(function(x){return x.n.indexOf(subNm.trim())!==-1;})||SUBS[0];
+      var tm=document.getElementById("termSel").value;
+      var g1=db.sts.filter(function(x){return x.cls.indexOf("1/")===0;});
+      var g2=db.sts.filter(function(x){return x.cls.indexOf("2/")===0;});
+      var mx=Math.max(Math.ceil(g1.length/20),Math.ceil(g2.length/20));
+      var dt=new Date().toLocaleDateString("ar-EG");
+      var h="<h3 style='text-align:center'>محضر إثبات الغياب اليومي للجان — مادة: "+subNm+" ("+dt+")<br>مدرسة الشيخ جاد الحق الإعدادية بنين</h3>"
+        +"<table><tr><th>اللجنة</th><th>مقيد</th><th>حاضر</th><th>غائب</th><th>أرقام جلوس وأسماء الطلاب الغائبين</th><th>توقيع الملاحظين</th></tr>";
+      for(var i=1;i<=mx;i++){
+        var lAll=g1.slice((i-1)*20,i*20).concat(g2.slice((i-1)*20,i*20));
+        var absLs=lAll.filter(function(st){var raw=(db.mk[tm]&&db.mk[tm][st.seat+"_"+subObj.id])||{};return String(raw.ex||"").trim()==="غ";});
+        var absTxt=absLs.length?absLs.map(function(st){return st.seat+" ("+st.name+")";}).join(" ، "):"لا يوجد غياب";
+        h+="<tr><td><b>لجنة "+i+"</b></td><td>"+lAll.length+"</td><td>"+(lAll.length-absLs.length)+"</td><td><b>"+absLs.length+"</b></td><td style='text-align:right'>"+absTxt+"</td><td>............</td></tr>";
+      }
+      h+="</table><br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>مراقب الدور: ............</span><span>رئيس الكنترول: ............</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div>";
+      var w=window.open("","","width=900,height=750");
+      w.document.write("<html dir='rtl'><head><title>محضر الغياب اليومي</title><style>body{font-family:Tahoma;padding:15px}table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}th,td{border:1px solid #000;padding:5px}th{background:#eee}</style></head><body>"+h+"</body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r7.appendChild(ba);
+  }
+  var s4=document.getElementById("s4");
+  if(s4 && !document.getElementById("subStatBtn")){
+    var r4=s4.querySelector(".row");
+    var bs=document.createElement("button");
+    bs.id="subStatBtn";bs.className="btn";bs.style.cssText="background:#0284c7";
+    bs.textContent="📊 نسب النجاح لكل مادة";
+    bs.onclick=function(){
+      var g=document.getElementById("g4").value,ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;});
+      var box=document.getElementById("subStatBox");
+      if(!box){box=document.createElement("div");box.id="subStatBox";box.style.cssText="background:#eff6ff;border:2px solid #0284c7;border-radius:10px;padding:12px;margin:10px 0";s4.insertBefore(box,s4.children.item(2));}
+      var h="<b>📊 إحصائية نسب النجاح التحليلية لكل مادة (الصف "+(g==="1"?"الأول":"الثاني")+" الإعدادي):</b><table><tr><th>المادة</th><th>المقيدون</th><th>الحاضرون</th><th>الغائبون</th><th>الناجحون</th><th>دور ثانٍ</th><th>نسبة النجاح</th></tr>";
+      SUBS.forEach(function(s){
+        var tot=ls.length,abs=0,pas=0;
+        ls.forEach(function(st){var sm=getSum(st).res[s.id];if(sm.abs)abs++;else if(sm.ok)pas++;});
+        var prs=tot-abs,fl=prs-pas,pct=prs?Math.round((pas/prs)*1000)/10:0;
+        h+="<tr><td><b>"+s.n+"</b></td><td>"+tot+"</td><td>"+prs+"</td><td>"+abs+"</td><td class='pass'>"+pas+"</td><td class='fail'>"+fl+"</td><td><b>"+pct+"%</b></td></tr>";
+      });
+      h+="</table>";box.innerHTML=h;
+    };
+    r4.appendChild(bs);
+  }
+})();
+;(function(){
+  var s4=document.getElementById("s4");
+  if(s4 && !document.getElementById("topCertBtn")){
+    var r4=s4.querySelector(".row");
+    var bt=document.createElement("button");
+    bt.id="topCertBtn";bt.className="btn";bt.style.cssText="background:#7c3aed";
+    bt.textContent="🏅 شهادات تقدير العشرة الأوائل";
+    bt.onclick=function(){
+      var g=document.getElementById("g4").value,tm=document.getElementById("termSel").value;
+      var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).map(getSum);
+      var tops=ls.slice().sort(function(a,b){return b.tot-a.tot;}).slice(0,10);
+      if(!tops.length)return alert("لا توجد بيانات طلاب!");
+      var tTitle=tm==="t1"?"الفصل الدراسي الأول 2026 / 2027":"العام الدراسي 2026 / 2027";
+      var cards=tops.map(function(x,i){
+        return "<div style='border:4px double #b45309;border-radius:16px;padding:24px;text-align:center;margin-bottom:20px;page-break-after:always;background:#fffbeb'>"
+          +"<div style='font-size:13px;font-weight:bold;color:#1e3a8a'>إدارة غرب المنصورة التعليمية — مدرسة الشيخ جاد الحق الإعدادية بنين</div>"
+          +"<h1 style='color:#b45309;margin:14px 0 8px;font-size:26px'>🏅 شهادة تقدير وتفوق علمي 🏅</h1>"
+          +"<p style='font-size:15px;line-height:1.9'>تتقدم إدارة المدرسة بأسمى آيات التهاني إلى الطالب المتفوق:<br>"
+          +"<b style='font-size:22px;color:#0f172a'>"+x.st.name+"</b><br>"
+          +"لحصوله على <b style='color:#166534'>المركز ("+(i+1)+")</b> على مستوى الصف "+(g==="1"?"الأول":"الثاني")+" الإعدادي في امتحانات "+tTitle+"<br>"
+          +"بمجموع كلي <b>("+x.tot+" من "+x.mx+")</b> وبنسبة مئوية <b>("+x.pct+"%)</b>، متمنين له دوام التفوق والنجاح.</p>"
+          +"<div style='display:flex;justify-content:space-around;margin-top:28px;font-weight:bold;font-size:14px'><div>رئيس الكنترول<br><br>................</div><div>مدير المدرسة<br><br>أ. ياسر عبد المحسن</div></div></div>";
+      }).join("");
+      var w=window.open("","","width=900,height=750");
+      w.document.write("<html dir='rtl'><head><title>شهادات تقدير الأوائل</title><style>body{font-family:Tahoma;padding:20px}</style></head><body>"+cards+"</body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r4.appendChild(bt);
+  }
+})();
+  
 </script></body></html>
