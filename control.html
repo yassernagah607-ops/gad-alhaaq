@@ -1299,5 +1299,100 @@ window.applyGpRange=function(startIdx,cnt){
     };
   }
 })();
+;(function(){
+  if(!db.logs)db.logs=[];
+  var oldSetMk=window.setMk;
+  window.setMk=function(k,fl,inp,mx){
+    var tm=document.getElementById("termSel").value;
+    var oldV=(db.mk[tm]&&db.mk[tm][k]&&db.mk[tm][k][fl]!==undefined)?db.mk[tm][k][fl]:"";
+    oldSetMk(k,fl,inp,mx);
+    var newV=(db.mk[tm]&&db.mk[tm][k]&&db.mk[tm][k][fl]!==undefined)?db.mk[tm][k][fl]:"";
+    if(oldV!=="" && oldV!==newV){
+      db.logs.unshift({dt:new Date().toLocaleString("ar-EG"),k:k,fl:fl,oldV:oldV,newV:newV});
+      if(db.logs.length>200)db.logs.pop();
+      sv();
+    }
+  };
+  var s6=document.getElementById("s6");
+  if(s6 && !document.getElementById("auditLogBtn")){
+    var r6=s6.querySelector(".row");
+    var bl=document.createElement("button");
+    bl.id="auditLogBtn";bl.className="btn";bl.style.cssText="background:#b45309";
+    bl.textContent="🕵️ سجل المراجعة وتعديل الدرجات";
+    bl.onclick=function(){
+      var box=document.getElementById("logBox");
+      if(!box){box=document.createElement("div");box.id="logBox";box.style.cssText="background:#fffbeb;border:2px solid #b45309;border-radius:10px;padding:12px;margin-top:10px";s6.appendChild(box);}
+      if(!db.logs||!db.logs.length){box.innerHTML="<b>🕵️ سجل المراجعة الأمني:</b> لا توجد أي تعديلات على درجات مرصودة حتى الآن.";return;}
+      box.innerHTML="<b>🕵️ سجل المراجعة وتعديل الدرجات ("+db.logs.length+" حركة):</b><table><tr><th>التاريخ والوقت</th><th>كود الطالب والمادة</th><th>الخانة</th><th>الدرجة السابقة</th><th>الدرجة الجديدة</th></tr>"
+        +db.logs.map(function(x){return"<tr><td>"+x.dt+"</td><td><b>"+x.k+"</b></td><td>"+x.fl+"</td><td class='fail'>"+x.oldV+"</td><td class='pass'>"+x.newV+"</td></tr>";}).join("")+"</table>";
+    };
+    r6.appendChild(bl);
+  }
+  var s4=document.getElementById("s4");
+  if(s4 && !document.getElementById("lvlStatBtn")){
+    var r4=s4.querySelector(".row");
+    var bv=document.createElement("button");
+    bv.id="lvlStatBtn";bv.className="btn";bv.style.cssText="background:#1e3a8a";
+    bv.textContent="📈 تحليل المستويات (الجودة)";
+    bv.onclick=function(){
+      var g=document.getElementById("g4").value,tm=document.getElementById("termSel").value,ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;});
+      var box=document.getElementById("lvlBox");
+      if(!box){box=document.createElement("div");box.id="lvlBox";box.style.cssText="background:#eff6ff;border:2px solid #1e3a8a;border-radius:10px;padding:12px;margin:10px 0";s4.insertBefore(box,s4.children.item(2));}
+      var h="<b>📈 تحليل الفئات والمستويات التحصيلية (الصف "+(g==="1"?"الأول":"الثاني")+" الإعدادي):</b><table><tr><th>المادة</th><th>متفوق (85%+)</th><th>جيد جدًا (75-84%)</th><th>متوسط (50-74%)</th><th>دون المستوى (<50%)</th></tr>";
+      SUBS.forEach(function(s){
+        var mx=(tm==="t1")?s.max:(s.max*2),c1=0,c2=0,c3=0,c4=0;
+        ls.forEach(function(st){
+          var sm=getSum(st).res[s.id],p=mx?(sm.f/mx)*100:0;
+          if(sm.abs||p<50)c4++;else if(p<75)c3++;else if(p<85)c2++;else c1++;
+        });
+        h+="<tr><td><b>"+s.n+"</b></td><td class='pass'>"+c1+"</td><td>"+c2+"</td><td>"+c3+"</td><td class='fail'>"+c4+"</td></tr>";
+      });
+      h+="</table>";box.innerHTML=h;
+    };
+    r4.appendChild(bv);
+  }
+})();
+
+  ;(function(){
+  var tabs=document.querySelector(".tabs"),app=document.querySelector(".app");
+  if(tabs && app && !document.getElementById("s11")){
+    var b11=document.createElement("button");b11.className="tab";
+    b11.style.cssText="background:#991b1b;color:#fff";
+    b11.textContent="🔄 11. الدور الثاني";
+    b11.onclick=function(){tab(11,b11);drwSecTerm();};
+    tabs.appendChild(b11);
+    var s11=document.createElement("div");s11.id="s11";s11.className="scr";
+    s11.innerHTML="<div class='row' style='background:#fef2f2;padding:10px;border-radius:10px;border:2px solid #dc2626'>"
+      +"<b style='color:#991b1b'>🔄 كشف ورصد امتحانات الدور الثاني:</b>"
+      +"<select id='g11' onchange='drwSecTerm()'><option value='1'>الصف الأول الإعدادي</option><option value='2'>الصف الثاني الإعدادي</option></select>"
+      +"<button class='btn' style='background:#16a34a' onclick='sv();alert(\"✅ تم حفظ نتيجة الدور الثاني!\")'>💾 حفظ الدور الثاني</button>"
+      +"<button class='btn' style='background:#0f172a' onclick='prnSecTerm()'>🖨️ طباعة نتيجة الدور الثاني</button></div>"
+      +"<div style='overflow-x:auto'><table id='tSecTerm'></table></div>";
+    app.insertBefore(s11,app.lastElementChild);
+  }
+  window.drwSecTerm=function(){
+    var g=document.getElementById("g11").value;
+    var fls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).map(getSum).filter(function(x){return!x.ok;});
+    if(!db.secTerm)db.secTerm={};
+    var h="<tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>اللجنة</th><th>مواد الدور الثاني</th><th>النتيجة النهائية (دور ثانٍ)</th></tr>";
+    fls.forEach(function(x,i){
+      var stVal=db.secTerm[x.st.seat]||"ناجح دور ثانٍ";
+      h+="<tr><td>"+(i+1)+"</td><td><b>"+x.st.seat+"</b></td><td style='text-align:right;padding-right:8px'><b>"+x.st.name+"</b></td><td>لجنة "+(x.st["com"]||1)+"</td>"
+        +"<td class='fail'>"+x.fls.join(" ، ")+"</td>"
+        +"<td><select onchange='db.secTerm["+x.st.seat+"]=this.value;sv()' style='font-weight:bold'>"
+        +"<option value='ناجح دور ثانٍ' "+(stVal==="ناجح دور ثانٍ"?"selected":"")+">✅ ناجح دور ثانٍ ومنقول</option>"
+        +"<option value='باقٍ للإعادة' "+(stVal==="باقٍ للإعادة"?"selected":"")+">❌ باقٍ للإعادة</option></select></td></tr>";
+    });
+    document.getElementById("tSecTerm").innerHTML=fls.length?h:"<tr><td style='padding:15px'>🎉 لا يوجد طلاب دور ثانٍ في هذا الصف!</td></tr>";
+  };
+  window.prnSecTerm=function(){
+    var g=document.getElementById("g11").value;
+    var fls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).map(getSum).filter(function(x){return!x.ok;});
+    var rows=fls.map(function(x,i){var res=(db.secTerm&&db.secTerm[x.st.seat])||"ناجح دور ثانٍ";return"<tr><td>"+(i+1)+"</td><td><b>"+x.st.seat+"</b></td><td style='text-align:right'>"+x.st.name+"</td><td>لجنة "+(x.st["com"]||1)+"</td><td>"+x.fls.join(" ، ")+"</td><td><b>"+res+"</b></td></tr>";}).join("");
+    var w=window.open("","","width=850,height=750");
+    w.document.write("<html dir='rtl'><head><title>نتيجة الدور الثاني</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}th,td{border:1px solid #000;padding:6px}th{background:#eee}</style></head><body><h3 style='text-align:center'>شيت نتيجة امتحانات الدور الثاني — الصف "+(g==="1"?"الأول":"الثاني")+" الإعدادي<br>مدرسة الشيخ جاد الحق الإعدادية بنين</h3><table><tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>اللجنة</th><th>مواد الدور الثاني</th><th>النتيجة النهائية</th></tr>"+rows+"</table><br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>رئيس الكنترول: ................</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div></body></html>");
+    w.document.close();w.focus();setTimeout(function(){w.print();},300);
+  };
+})();
 
 </script></body></html>
