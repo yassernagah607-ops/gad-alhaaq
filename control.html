@@ -1395,4 +1395,77 @@ window.applyGpRange=function(startIdx,cnt){
   };
 })();
 
+  ;(function(){
+  var s10=document.getElementById("s10");
+  if(s10 && !document.getElementById("pushPracBtn")){
+    var r10=s10.querySelector(".row");
+    var bp=document.createElement("button");
+    bp.id="pushPracBtn";bp.className="btn";bp.style.cssText="background:#1e3a8a";
+    bp.textContent="📤 ترحيل درجات العملي لشيت الرصد";
+    bp.onclick=function(){
+      var c=document.getElementById("c10").value,tm=document.getElementById("termSel").value;
+      var ls=db.sts.filter(function(x){return x.cls===c;});
+      if(!db.prac||!db.prac[tm])return alert("❌ ارصد درجات العملي أولاً!");
+      if(!db.mk[tm])db.mk[tm]={};
+      var cnt=0;
+      ls.forEach(function(st){
+        var p=db.prac[tm][st.seat];
+        if(p){
+          ["sc","it"].forEach(function(sub){
+            if(p[sub]!==undefined && p[sub]!==""){
+              var k=st.seat+"_"+sub;
+              if(!db.mk[tm][k])db.mk[tm][k]={};
+              if(p[sub]==="غ"){db.mk[tm][k].ex="غ";}
+              else{
+                var pVal=Number(p[sub]||0),curEx=Number(db.mk[tm][k].ex||0);
+                var prevP=Number(db.mk[tm][k].pAdded||0);
+                var baseEx=Math.max(0,curEx-prevP);
+                db.mk[tm][k].ex=Math.min(30,baseEx+pVal);
+                db.mk[tm][k].pAdded=pVal;
+              }
+              cnt++;
+            }
+          });
+        }
+      });
+      sv();drawAll();
+      alert("✅ تم ترحيل ("+cnt+") درجة عملي (علوم وحاسب) وإضافتها إلى خانة الامتحان التحريري في الشيت بنجاح!");
+    };
+    r10.appendChild(bp);
+  }
+  var s4=document.getElementById("s4");
+  if(s4 && !document.getElementById("warnBtn")){
+    var r4=s4.querySelector(".row");
+    var bw=document.createElement("button");
+    bw.id="warnBtn";bw.className="btn";bw.style.cssText="background:#ea580c";
+    bw.textContent="⚠️ إنذار مبكر (متعثرو الشهور)";
+    bw.onclick=function(){
+      var g=document.getElementById("g4").value,tm=document.getElementById("termSel").value;
+      var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;});
+      var warns=[];
+      ls.forEach(function(st){
+        var lowSubs=[];
+        SUBS.filter(function(s){return s.tot;}).forEach(function(s){
+          var raw=(db.mk[tm]&&db.mk[tm][st.seat+"_"+s.id])||{};
+          var mSum=Number(raw.m1||0)+Number(raw.m2||0);
+          if((raw.m1!==undefined||raw.m2!==undefined) && mSum<15)lowSubs.push(s.n+" ("+mSum+"/30)");
+        });
+        if(lowSubs.length)warns.push({st:st,subs:lowSubs.join(" ، ")});
+      });
+      if(!warns.length)return alert("🎉 ممتاز! لا يوجد طلاب متعثرون في اختبارات الشهور بهذا الصف.");
+      var cards=warns.map(function(x){
+        return "<div style='border:2px solid #ea580c;border-radius:10px;padding:12px;margin-bottom:14px;page-break-inside:avoid;line-height:1.8;font-size:13px'>"
+          +"<div style='display:flex;justify-content:space-between;font-weight:bold;border-bottom:1px solid #cbd5e1;padding-bottom:4px;margin-bottom:6px'><span>إدارة غرب المنصورة التعليمية — مدرسة الشيخ جاد الحق الإعدادية بنين</span><span style='color:#ea580c'>⚠️ إخطار متابعة دراسية (إنذار مبكر)</span></div>"
+          +"<div>السيد ولي أمر الطالب: <b>"+x.st.name+"</b> | رقم الجلوس: <b>"+x.st.seat+"</b> | فصل: <b>"+x.st.cls+"</b></div>"
+          +"<div>نحيط سيادتكم علمًا بأن مستوى نجلكم في اختبارات الشهور يحتاج إلى متابعة عاجلة في المواد الآتية: <b style='color:#dc2626'>"+x.subs+"</b>، وذلك قبل انعقاد امتحان نهاية الفصل الدراسي.</div>"
+          +"<div style='display:flex;justify-content:space-between;margin-top:8px;font-weight:bold'><span>توقيع ولي الأمر بالعلم: ....................</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div></div>";
+      }).join("");
+      var w=window.open("","","width=850,height=750");
+      w.document.write("<html dir='rtl'><head><title>إخطارات المتابعة الدراسية</title><style>body{font-family:Tahoma;padding:15px}</style></head><body>"+cards+"</body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r4.appendChild(bw);
+  }
+})();
+
 </script></body></html>
