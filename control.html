@@ -1708,4 +1708,85 @@ window.applyGpRange=function(startIdx,cnt){
   };
 })();
 
+
+  ;(function(){
+  var s2=document.getElementById("s2");
+  window.voiceOn=false;
+  window.editCount=0;
+  if(s2 && !document.getElementById("voiceToggleBtn")){
+    var r2=s2.querySelectorAll(".row").item(2)||s2.querySelector(".row");
+    var bv=document.createElement("button");
+    bv.id="voiceToggleBtn";bv.className="btn";bv.style.cssText="background:#475569";
+    bv.textContent="🔇 نطق الدرجات (مغلق)";
+    bv.onclick=function(){
+      window.voiceOn=!window.voiceOn;
+      bv.style.background=window.voiceOn?"#16a34a":"#475569";
+      bv.textContent=window.voiceOn?"🔊 نطق الدرجات (مفعّل)":"🔇 نطق الدرجات (مغلق)";
+      if(window.voiceOn)speakAr("تم تفعيل نطق الدرجات");
+    };
+    r2.appendChild(bv);
+  }
+  window.speakAr=function(txt){
+    try{
+      if(!window.speechSynthesis)return;
+      window.speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(String(txt));
+      u.lang="ar-EG";u.rate=1.1;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  };
+  var prevSetMk=window.setMk;
+  window.setMk=function(k,fl,inp,mx){
+    var val=String(inp.value).trim();
+    prevSetMk(k,fl,inp,mx);
+    if(val!==""){
+      if(window.voiceOn)speakAr(val==="غ"?"غائب":val);
+      window.editCount++;
+      if(window.editCount%50===0){
+        if(confirm("🛡️ تنبيه الأمان التلقائي: لقد رصدت 50 درجة جديدة! هل تريد تحميل نسخة احتياطية (.json) الآن لتأمين عملك؟"))dlBack();
+      }
+    }
+  };
+})();
+
+  ;(function(){
+  var s7=document.getElementById("s7");
+  if(s7 && !document.getElementById("noRelBtn")){
+    var r7=s7.querySelector(".row");
+    var bn=document.createElement("button");
+    bn.id="noRelBtn";bn.className="btn";bn.style.cssText="background:#1e3a8a";
+    bn.textContent="📜 إقرار عدم وجود موانع";
+    bn.onclick=function(){
+      var h="<div style='border:3px double #000;padding:24px;border-radius:12px;line-height:2.1;font-size:14px'>"
+        +"<div style='text-align:center;font-weight:bold;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:14px'>"
+        +"إدارة غرب المنصورة التعليمية — مدرسة الشيخ جاد الحق الإعدادية بنين<br><span style='font-size:18px'>إقرار بعدم وجود موانع قانونية (صلة قرابة)</span></div>"
+        +"<p>أقر أنا الموقع أدناه، بصفتي عضوًا بلجنة النظام والمراقبة / الملاحظة بامتحانات المدرسة للعام الدراسي 2026 / 2027، بأنه <b>لا يوجد لي أي قريب من الطلاب المتقدمين للامتحان بالمدرسة حتى الدرجة الرابعة</b>، ولا أُدرّس لأي صف من صفوف الامتحان (فيما يخص أعضاء الكنترول)، وأتحمل المسئولية القانونية الكاملة إذا ثبت خلاف ذلك.</p>"
+        +"<table><tr><th>م</th><th>اسم العضو</th><th>الوظيفة</th><th>الصفة باللجنة</th><th>التوقيع</th></tr>"
+        +"<tr><td>1</td><td>....................................</td><td>....................</td><td>رئيس الكنترول</td><td>................</td></tr>"
+        +"<tr><td>2</td><td>....................................</td><td>....................</td><td>عضو كنترول</td><td>................</td></tr>"
+        +"<tr><td>3</td><td>....................................</td><td>....................</td><td>عضو كنترول</td><td>................</td></tr>"
+        +"<tr><td>4</td><td>....................................</td><td>....................</td><td>مراقب دور</td><td>................</td></tr></table>"
+        +"<br><div style='text-align:left;font-weight:bold'>يُعتمد،، مدير المدرسة: أ. ياسر عبد المحسن</div></div>";
+      var w=window.open("","","width=850,height=700");
+      w.document.write("<html dir='rtl'><head><title>إقرار عدم وجود موانع</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;text-align:center;margin-top:12px}th,td{border:1px solid #000;padding:8px}th{background:#eee}</style></head><body>"+h+"</body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r7.appendChild(bn);
+    var br=document.createElement("button");
+    br.id="resObsBtn";br.className="btn";br.style.cssText="background:#0f766e";
+    br.textContent="🛡️ كشف احتياطي الملاحظين";
+    br.onclick=function(){
+      var days=new Array("اليوم الأول","اليوم الثاني","اليوم الثالث","اليوم الرابع","اليوم الخامس","اليوم السادس");
+      var h="<h3 style='text-align:center'>جدول توزيع الملاحظين الاحتياطيين ومراقبي الأدوار<br>مدرسة الشيخ جاد الحق الإعدادية بنين</h3>"
+        +"<table><tr><th>اليوم</th><th>مراقب الدور الأول</th><th>مراقب الدور الثاني</th><th>احتياطي (1)</th><th>احتياطي (2)</th><th>توقيع رئيس اللجنة</th></tr>"
+        +days.map(function(d){return"<tr><td><b>"+d+"</b></td><td>................</td><td>................</td><td>................</td><td>................</td><td>............</td></tr>";}).join("")
+        +"</table><br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>رئيس الكنترول: ................</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div>";
+      var w=window.open("","","width=850,height=700");
+      w.document.write("<html dir='rtl'><head><title>احتياطي الملاحظين</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;text-align:center;margin-top:12px}th,td{border:1px solid #000;padding:8px}th{background:#eee}</style></head><body>"+h+"</body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r7.appendChild(br);
+  }
+})();
+
 </script></body></html>
