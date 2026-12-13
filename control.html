@@ -800,4 +800,100 @@ window.applyGpRange=function(startIdx,cnt){
   if(window.drawAll)drawAll();
 })();
 
+
+  ;(function(){
+  var s3=document.getElementById("s3");
+  if(s3 && !document.getElementById("expExcelBtn")){
+    var r3=s3.querySelector(".row");
+    var be=document.createElement("button");
+    be.id="expExcelBtn";be.className="btn";be.style.cssText="background:#15803d";
+    be.textContent="📊 تصدير شيت الكنترول (Excel)";
+    be.onclick=function(){
+      var g=document.getElementById("g3").value;
+      var ls=db.sts.filter(function(x){return g==="all"||x.cls.indexOf(g+"/")===0;});
+      if(!ls.length)return alert("لا توجد بيانات للتصدير!");
+      var csv="\uFEFFجلوس,اللجنة,اسم الطالب,"+SUBS.map(function(s){return s.n;}).join(",")+",المجموع,النسبة,النتيجة\n";
+      ls.forEach(function(st){
+        var sm=getSum(st);
+        csv+=st.seat+",لجنة "+(st["com"]||1)+",\""+st.name+"\","+SUBS.map(function(s){var c=sm.res[s.id];return c.abs?"غ":c.f;}).join(",")+","+sm.tot+","+sm.pct+"%,\""+(sm.ok?"ناجح":sm.fls.join(" - "))+"\"\n";
+      });
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob(new Array(csv),{type:"text/csv;charset=utf-8"}));
+      a.download="شيت_كنترول_الشيخ_جاد_الحق.csv";
+      a.click();
+    };
+    r3.appendChild(be);
+  }
+  var s4=document.getElementById("s4");
+  if(s4 && !document.getElementById("clsTopBtn")){
+    var r4=s4.querySelector(".row");
+    var bc=document.createElement("button");
+    bc.id="clsTopBtn";bc.className="btn";bc.style.cssText="background:#0f766e";
+    bc.textContent="🥇 الثلاثة الأوائل على كل فصل";
+    bc.onclick=function(){
+      var g=document.getElementById("g4").value;
+      var box=document.getElementById("clsTopBox");
+      if(!box){box=document.createElement("div");box.id="clsTopBox";box.style.cssText="background:#f0fdfa;border:2px solid #0f766e;border-radius:10px;padding:12px;margin:10px 0";s4.insertBefore(box,s4.children.item(2));}
+      var h="<b>🥇 الثلاثة الأوائل على كل فصل (الصف "+(g==="1"?"الأول":"الثاني")+" الإعدادي):</b><table><tr><th>الفصل</th><th>المركز</th><th>رقم الجلوس</th><th>اسم الطالب</th><th>المجموع</th><th>النسبة</th></tr>";
+      CLS.filter(function(c){return c.indexOf(g+"/")===0;}).forEach(function(c){
+        var ls=db.sts.filter(function(x){return x.cls===c;}).map(getSum).sort(function(a,b){return b.tot-a.tot;}).slice(0,3);
+        ls.forEach(function(x,idx){
+          h+="<tr><td><b>"+c+"</b></td><td>"+(idx+1)+"</td><td>"+x.st.seat+"</td><td>"+x.st.name+"</td><td><b>"+x.tot+"</b></td><td><b>"+x.pct+"%</b></td></tr>";
+        });
+      });
+      h+="</table>";box.innerHTML=h;
+    };
+    r4.appendChild(bc);
+  }
+})();
+;(function(){
+  var s7=document.getElementById("s7");
+  if(s7 && !document.getElementById("doorCardBtn")){
+    var r7=s7.querySelector(".row");
+    var bd=document.createElement("button");
+    bd.id="doorCardBtn";bd.className="btn";bd.style.cssText="background:#1e3a8a";
+    bd.textContent="🚪 ملصقات أبواب اللجان";
+    bd.onclick=function(){
+      var g1=db.sts.filter(function(x){return x.cls.indexOf("1/")===0;});
+      var g2=db.sts.filter(function(x){return x.cls.indexOf("2/")===0;});
+      var mx=Math.max(Math.ceil(g1.length/20),Math.ceil(g2.length/20));
+      if(!mx)return alert("استورد الطلاب أولاً!");
+      var h="";
+      for(var i=1;i<=mx;i++){
+        var l1=g1.slice((i-1)*20,i*20),l2=g2.slice((i-1)*20,i*20);
+        var s1=l1.length?l1.slice(0,1).pop().seat+" إلى "+l1.slice(-1).pop().seat:"لا يوجد";
+        var s2=l2.length?l2.slice(0,1).pop().seat+" إلى "+l2.slice(-1).pop().seat:"لا يوجد";
+        h+="<div style='border:4px double #0f172a;border-radius:16px;padding:24px;text-align:center;margin-bottom:24px;page-break-inside:avoid'>"
+          +"<div style='font-size:14px;font-weight:bold'>إدارة غرب المنصورة التعليمية — مدرسة الشيخ جاد الحق الإعدادية بنين</div>"
+          +"<h1 style='font-size:36px;color:#1e3a8a;margin:12px 0'>لجنة رقم ( "+i+" )</h1>"
+          +"<div style='font-size:18px;font-weight:bold;line-height:2;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #cbd5e1'>"
+          +"<div>الصف الأول الإعدادي: من جلوس <b>"+s1+"</b> (العدد: "+l1.length+")</div>"
+          +"<div>الصف الثاني الإعدادي: من جلوس <b>"+s2+"</b> (العدد: "+l2.length+")</div>"
+          +"<div style='color:#166534;margin-top:6px'>إجمالي طلاب اللجنة: ("+(l1.length+l2.length)+") طالبًا</div></div></div>";
+      }
+      var w=window.open("","","width=850,height=750");
+      w.document.write("<html dir='rtl'><head><title>ملصقات أبواب اللجان</title><style>body{font-family:Tahoma;padding:20px}</style></head><body>"+h+"</body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r7.appendChild(bd);
+  }
+  var s6=document.getElementById("s6");
+  if(s6 && !document.getElementById("chgPwCtrlBtn")){
+    var r6=s6.querySelector(".row");
+    var bp=document.createElement("button");
+    bp.id="chgPwCtrlBtn";bp.className="btn";bp.style.cssText="background:#7c3aed";
+    bp.textContent="🔑 تغيير كلمة سر الكنترول";
+    bp.onclick=function(){
+      var p=prompt("أدخل كلمة السر الجديدة للكنترول:");
+      if(p && p.trim()){db.pw=p.trim();sv();alert("✅ تم تغيير كلمة سر الكنترول بنجاح إلى: "+db.pw);}
+    };
+    r6.appendChild(bp);
+    window.chkPw=function(){
+      var curPw=db.pw||"2026";
+      if(document.getElementById("pwIn").value===curPw){document.getElementById("lockScr").style.display="none";startApp();}
+      else{alert("❌ كلمة السر غير صحيحة!");}
+    };
+  }
+})();
+
 </script></body></html>
