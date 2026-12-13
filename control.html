@@ -588,4 +588,45 @@ window.applyGpRange=function(startIdx,cnt){
   }
 })();
 
+
+  ;(function(){
+  var s10=document.getElementById("s10");
+  if(s10){
+    var bTag=s10.querySelector("b");
+    if(bTag)bTag.textContent="🔬 رصد الامتحان العملي (عملي العلوم 14 درجة + عملي الحاسب الآلي 10 درجات):";
+  }
+  window.drwPrac=function(){
+    var c10=document.getElementById("c10");
+    if(c10 && !c10.innerHTML)c10.innerHTML=CLS.map(function(c){return"<option value='"+c+"'>فصل "+c+"</option>";}).join("");
+    var c=c10.value,tm=document.getElementById("termSel").value,ls=db.sts.filter(function(x){return x.cls===c;});
+    if(!db.prac)db.prac={t1:{},t2:{}};if(!db.prac[tm])db.prac[tm]={};
+    var h="<tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>اللجنة</th><th>عملي العلوم (من 14 أو غ)</th><th>عملي الحاسب الآلي (من 10 أو غ)</th></tr>";
+    ls.forEach(function(st,i){
+      var p=db.prac[tm][st.seat]||{};
+      h+="<tr><td>"+(i+1)+"</td><td><b>"+st.seat+"</b></td><td style='text-align:right;padding-right:8px'><b>"+st.name+"</b></td><td>لجنة "+(st["com"]||1)+"</td>"
+        +"<td><input type='text' style='width:70px;background:#f0fdfa' value='"+(p.sc!==undefined?p.sc:"")+"' onchange=\"setPrac("+st.seat+",'sc',this,14)\"></td>"
+        +"<td><input type='text' style='width:70px;background:#fefce8' value='"+(p.it!==undefined?p.it:"")+"' onchange=\"setPrac("+st.seat+",'it',this,10)\"></td></tr>";
+    });
+    document.getElementById("tPrac").innerHTML=h;
+  };
+  window.setPrac=function(seat,sub,inp,mx){
+    var v=String(inp.value).trim();
+    if(v!=="غ" && v!==""){
+      var n=Number(v);
+      if(isNaN(n)||n<0||n>mx){alert("⚠️ الحد الأقصى لدرجة العملي في هذه المادة هو ("+mx+") أو حرف (غ)!");inp.value="";return;}
+    }
+    var tm=document.getElementById("termSel").value;
+    if(!db.prac)db.prac={t1:{},t2:{}};if(!db.prac[tm])db.prac[tm]={};if(!db.prac[tm][seat])db.prac[tm][seat]={};
+    db.prac[tm][seat][sub]=v;sv();
+  };
+  window.prnPrac=function(){
+    var c=document.getElementById("c10").value,tm=document.getElementById("termSel").value,ls=db.sts.filter(function(x){return x.cls===c;});
+    var w=window.open("","","width=850,height=750");
+    var rows=ls.map(function(st,i){var p=(db.prac&&db.prac[tm]&&db.prac[tm][st.seat])||{};return"<tr><td>"+(i+1)+"</td><td><b>"+st.seat+"</b></td><td style='text-align:right'>"+st.name+"</td><td>لجنة "+(st["com"]||1)+"</td><td><b>"+(p.sc||"—")+"</b></td><td><b>"+(p.it||"—")+"</b></td></tr>";}).join("");
+    w.document.write("<html dir='rtl'><head><title>كشف العملي</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}th,td{border:1px solid #000;padding:5px}th{background:#eee}</style></head><body><h3 style='text-align:center'>كشف درجات الامتحان العملي (العلوم 14 درجة + الحاسب الآلي 10 درجات) — فصل "+c+"<br>مدرسة الشيخ جاد الحق الإعدادية بنين</h3><table><tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>اللجنة</th><th>عملي العلوم (14)</th><th>عملي الحاسب الآلي (10)</th></tr>"+rows+"</table><br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>معلم العلوم: ............</span><span>معلم الحاسب: ............</span><span>رئيس الكنترول: ............</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div></body></html>");
+    w.document.close();w.focus();setTimeout(function(){w.print();},300);
+  };
+  if(window.drwPrac)drwPrac();
+})();
+
 </script></body></html>
