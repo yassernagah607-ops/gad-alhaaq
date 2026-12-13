@@ -1013,4 +1013,100 @@ window.applyGpRange=function(startIdx,cnt){
   }
 })();
 
+
+  ;(function(){
+  var s7=document.getElementById("s7");
+  if(s7 && !document.getElementById("openQBtn")){
+    var r7=s7.querySelector(".row");
+    var bq=document.createElement("button");
+    bq.id="openQBtn";bq.className="btn";bq.style.cssText="background:#b45309";
+    bq.textContent="✉️ محضر فتح مظاريف الأسئلة";
+    bq.onclick=function(){
+      var subNm=prompt("اكتب اسم المادة الامتحانية اليوم (مثلاً: اللغة العربية):");
+      if(!subNm)return;
+      var dt=new Date().toLocaleDateString("ar-EG");
+      var h="<div style='border:3px double #000;padding:22px;border-radius:12px;line-height:2;font-size:14px'>"
+        +"<div style='text-align:center;font-weight:bold;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:15px'>"
+        +"إدارة غرب المنصورة التعليمية — مدرسة الشيخ جاد الحق الإعدادية بنين<br><span style='font-size:18px'>محضر إثبات فتح مظروف أسئلة الامتحان</span></div>"
+        +"<p>إنه في يوم الموافق <b>("+dt+")</b> وفي تمام الساعة الثامنة وخمسين دقيقة صباحًا (قبل بدء اللجنة بعشر دقائق)، قامت اللجنة الثلاثية المشكلة أدناه بفحص مظروف أسئلة مادة: <b>("+subNm+")</b>، وتبيّن أن المظروف سليم ومغلق بالجمع الأحمر والأختام الرسمية، وتم فتحه في حضور السادة الموقّعين أدناه وتوزيع الأسئلة على اللجان في الموعد المحدد.</p>"
+        +"<table><tr><th>م</th><th>الاسم</th><th>الصفة باللجنة</th><th>التوقيع</th></tr>"
+        +"<tr><td>1</td><td>....................................</td><td>مراقب الدور</td><td>................</td></tr>"
+        +"<tr><td>2</td><td>....................................</td><td>أقدم الملاحظين</td><td>................</td></tr>"
+        +"<tr><td>3</td><td>....................................</td><td>عضو الكنترول</td><td>................</td></tr></table>"
+        +"<br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>رئيس الكنترول: ................</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div></div>";
+      var w=window.open("","","width=850,height=700");
+      w.document.write("<html dir='rtl'><head><title>محضر فتح مظاريف الأسئلة</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;text-align:center;margin-top:15px}th,td{border:1px solid #000;padding:8px}th{background:#eee}</style></head><body>"+h+"</body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r7.appendChild(bq);
+  }
+  var s9=document.getElementById("s9");
+  if(s9 && !document.getElementById("revSecBtn")){
+    var r9=s9.querySelector(".row");
+    var br=document.createElement("button");
+    br.id="revSecBtn";br.className="btn";br.style.cssText="background:#0f766e";
+    br.textContent="📋 كشف مراجعة السري";
+    br.onclick=function(){
+      var g=document.getElementById("g9").value,sid=document.getElementById("sub9").value,tm=document.getElementById("termSel").value;
+      var s=SUBS.find(function(x){return x.id===sid;});if(!s)return;
+      var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).slice().sort(function(a,b){return a.sec-b.sec;});
+      var rows=ls.map(function(st,i){
+        var raw=(db.mk[tm]&&db.mk[tm][st.seat+"_"+sid])||{};
+        var ex=(raw.ex!==undefined&&raw.ex!=="")?raw.ex:"—";
+        return "<tr><td>"+(i+1)+"</td><td><b>"+st.sec+"</b></td><td><b>"+ex+"</b></td><td>............</td></tr>";
+      }).join("");
+      var w=window.open("","","width=800,height=750");
+      w.document.write("<html dir='rtl'><head><title>كشف مراجعة السري</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}th,td{border:1px solid #000;padding:5px}th{background:#eee}</style></head><body><h3 style='text-align:center'>كشف مراجعة درجات التحريري (30) بالرقم السري — مادة: "+s.n+"<br>مدرسة الشيخ جاد الحق الإعدادية بنين</h3><table><tr><th>م</th><th>الرقم السري</th><th>الدرجة المرصودة</th><th>توقيع المراجع</th></tr>"+rows+"</table><br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>المراجع الأول: ............</span><span>المراجع الثاني: ............</span><span>رئيس الكنترول: ............</span></div></body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r9.appendChild(br);
+  }
+})();
+;(function(){
+  var s4=document.getElementById("s4");
+  if(s4 && !document.getElementById("failNotifBtn")){
+    var r4=s4.querySelector(".row");
+    var bf=document.createElement("button");
+    bf.id="failNotifBtn";bf.className="btn";bf.style.cssText="background:#dc2626";
+    bf.textContent="📩 إخطارات الدور الثاني لولي الأمر";
+    bf.onclick=function(){
+      var g=document.getElementById("g4").value;
+      var fls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).map(getSum).filter(function(x){return!x.ok;});
+      if(!fls.length)return alert("🎉 لا يوجد طلاب دور ثانٍ في هذا الصف!");
+      var cards=fls.map(function(x){
+        return "<div style='border:2px solid #000;border-radius:10px;padding:14px;margin-bottom:16px;page-break-inside:avoid;line-height:1.8;font-size:13px'>"
+          +"<div style='display:flex;justify-content:space-between;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;margin-bottom:6px'><span>إدارة غرب المنصورة التعليمية — مدرسة الشيخ جاد الحق الإعدادية بنين</span><span>إخطار ولي أمر (دور ثانٍ)</span></div>"
+          +"<div>السيد ولي أمر الطالب: <b>"+x.st.name+"</b> | رقم الجلوس: <b>"+x.st.seat+"</b> | لجنة: <b>"+(x.st["com"]||1)+"</b></div>"
+          +"<div>نحيط سيادتكم علمًا بأن نجلكم له امتحان دور ثانٍ في المواد الآتية: <b style='color:#dc2626'>("+x.fls.join(" ، ")+")</b>.</div>"
+          +"<div style='display:flex;justify-content:space-between;margin-top:10px;font-weight:bold'><span>توقيع ولي الأمر بالعلم: ....................</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div></div>";
+      }).join("");
+      var w=window.open("","","width=850,height=750");
+      w.document.write("<html dir='rtl'><head><title>إخطارات الدور الثاني</title><style>body{font-family:Tahoma;padding:15px}</style></head><body>"+cards+"</body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r4.appendChild(bf);
+    var bg=document.createElement("button");
+    bg.id="genStatBtn";bg.className="btn";bg.style.cssText="background:#0f172a";
+    bg.textContent="🏛️ استمارة النتيجة العامة للإدارة";
+    bg.onclick=function(){
+      var tm=document.getElementById("termSel").value;
+      var tTitle=tm==="t1"?"الفصل الدراسي الأول 2026 / 2027":"نهاية العام الدراسي 2026 / 2027";
+      var rows=["1","2"].map(function(g){
+        var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).map(getSum);
+        var tot=ls.length,pas=ls.filter(function(x){return x.ok;}).length,fl=tot-pas,pct=tot?Math.round((pas/tot)*1000)/10:0;
+        return "<tr><td><b>الصف "+(g==="1"?"الأول":"الثاني")+" الإعدادي</b></td><td>"+tot+"</td><td>"+pas+"</td><td>"+fl+"</td><td><b>"+pct+"%</b></td></tr>";
+      }).join("");
+      var allLs=db.sts.map(getSum),aTot=allLs.length,aPas=allLs.filter(function(x){return x.ok;}).length,aFl=aTot-aPas,aPct=aTot?Math.round((aPas/aTot)*1000)/10:0;
+      var w=window.open("","","width=850,height=700");
+      w.document.write("<html dir='rtl'><head><title>استمارة النتيجة العامة</title><style>body{font-family:Tahoma;padding:25px}table{width:100%;border-collapse:collapse;text-align:center;font-size:14px;margin:20px 0}th,td{border:2px solid #000;padding:10px}th{background:#eee}</style></head><body>"
+        +"<div style='text-align:center;font-weight:bold;line-height:1.8'>مديرية التربية والتعليم بالدقهلية — إدارة غرب المنصورة التعليمية<br>مدرسة الشيخ جاد الحق الإعدادية بنين<br><span style='font-size:18px'>استمارة إحصاء النتيجة العامة ("+tTitle+")</span></div>"
+        +"<table><tr><th>الصف الدراسي</th><th>المقيدون</th><th>الناجحون</th><th>دور ثانٍ</th><th>النسبة المئوية</th></tr>"+rows
+        +"<tr style='background:#f8fafc;font-weight:bold'><td>إجمالي المدرسة</td><td>"+aTot+"</td><td>"+aPas+"</td><td>"+aFl+"</td><td>"+aPct+"%</td></tr></table>"
+        +"<br><div style='display:flex;justify-content:space-between;font-weight:bold;font-size:14px'><div>رئيس الكنترول<br><br>....................</div><div>وكيل شئون الطلبة<br><br>....................</div><div>مدير المدرسة<br><br>أ. ياسر عبد المحسن</div></div></body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r4.appendChild(bg);
+  }
+})();
+
 </script></body></html>
