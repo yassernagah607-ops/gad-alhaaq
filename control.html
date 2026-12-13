@@ -896,4 +896,70 @@ window.applyGpRange=function(startIdx,cnt){
   }
 })();
 
+
+  ;(function(){
+  var app=document.querySelector(".app"),tabs=document.querySelector(".tabs");
+  if(app && tabs && !document.getElementById("quickSearchBar")){
+    var bar=document.createElement("div");bar.id="quickSearchBar";bar.className="row np";
+    bar.style.cssText="background:#e0f2fe;padding:8px 15px;border-bottom:1px solid #bae6fd";
+    bar.innerHTML="<b>🔍 بحث سريع عن طالب:</b>"
+      +"<input type='text' id='qStIn' placeholder='اكتب اسم الطالب أو رقم الجلوس أو السري...' style='min-width:260px;background:#fff' oninput='runQuickSearch()'>"
+      +"<button class='btn' style='background:#dc2626;padding:5px 10px' onclick='document.getElementById(\"qStIn\").value=\"\";document.getElementById(\"qResBox\").style.display=\"none\"'>✖ مسح</button>";
+    var resBox=document.createElement("div");resBox.id="qResBox";resBox.className="np";
+    resBox.style.cssText="display:none;background:#fff;border-bottom:2px solid #0284c7;padding:12px 15px";
+    tabs.parentNode.insertBefore(bar,tabs.nextSibling);
+    tabs.parentNode.insertBefore(resBox,bar.nextSibling);
+  }
+  window.runQuickSearch=function(){
+    var q=String(document.getElementById("qStIn").value||"").trim();
+    var box=document.getElementById("qResBox");
+    if(!q){box.style.display="none";return;}
+    var fnd=db.sts.filter(function(st){
+      return st.name.indexOf(q)!==-1 || String(st.seat)===q || String(st.sec)===q;
+    }).slice(0,5);
+    if(!fnd.length){box.style.display="block";box.innerHTML="<b style='color:#dc2626'>❌ لا يوجد طالب مطابق للبحث!</b>";return;}
+    box.style.display="block";
+    box.innerHTML=fnd.map(function(st){
+      var sm=getSum(st);
+      var subsHtml=SUBS.map(function(s){var c=sm.res[s.id];return"<td class='"+(c.ok?"":"fail")+"'>"+(c.abs?"غ":c.f)+"</td>";}).join("");
+      return "<div style='border:1px solid #93c5fd;border-radius:8px;padding:8px;margin-bottom:8px;background:#f8fafc'>"
+        +"<div style='display:flex;justify-content:space-between;font-weight:bold;margin-bottom:6px;font-size:13px'>"
+        +"<span>👤 <b>"+st.name+"</b> "+(st.damg?"[دمج]":"")+"</span>"
+        +"<span>جلوس: <b style='color:#1e3a8a'>"+st.seat+"</b> | لجنة: <b>"+(st["com"]||1)+"</b> | سري: <b style='color:#7c3aed'>"+(st.sec||"—")+"</b></span>"
+        +"<span class='"+(sm.ok?"pass":"fail")+"' style='padding:2px 8px;border-radius:4px'>"+(sm.ok?"ناجح ("+sm.tot+" / "+sm.pct+"%)":"دور ثانٍ: "+sm.fls.join("، "))+"</span></div>"
+        +"<table><tr>"+SUBS.map(function(s){return"<th>"+s.n+"</th>";}).join("")+"</tr><tr>"+subsHtml+"</tr></table></div>";
+    }).join("");
+  };
+})();
+;(function(){
+  var s2=document.getElementById("s2");
+  if(s2 && !document.getElementById("yrWorkBtn")){
+    var r2=s2.querySelectorAll(".row").item(2)||s2.querySelector(".row");
+    var bw=document.createElement("button");
+    bw.id="yrWorkBtn";bw.className="btn";bw.style.cssText="background:#7c3aed";
+    bw.textContent="📑 طباعة كشف أعمال السنة المجمّعة (70%) للمعلم";
+    bw.onclick=function(){
+      var c=document.getElementById("c2").value,sid=document.getElementById("sub2").value,tm=document.getElementById("termSel").value;
+      var s=SUBS.find(function(x){return x.id===sid;});if(!s)return;
+      var tName=tm==="t1"?"الفصل الدراسي الأول 2026 / 2027":"الفصل الدراسي الثاني 2026 / 2027";
+      var ls=db.sts.filter(function(x){return x.cls===c;});
+      var rows=ls.map(function(st,i){
+        var raw=(db.mk[tm]&&db.mk[tm][st.seat+"_"+sid])||{};
+        var w=Number(raw.w||0),m1=Number(raw.m1||0),m2=Number(raw.m2||0),nb=Number(raw.nb||0),bh=Number(raw.bh||0);
+        var tot70=Math.min(70,w+m1+m2+nb+bh);
+        return "<tr><td>"+(i+1)+"</td><td><b>"+st.seat+"</b></td><td style='text-align:right;padding-right:6px'>"+st.name+"</td>"
+          +"<td>"+(raw.w!==undefined?raw.w:"")+"</td><td>"+(raw.m1!==undefined?raw.m1:"")+"</td><td>"+(raw.m2!==undefined?raw.m2:"")+"</td>"
+          +"<td>"+(raw.nb!==undefined?raw.nb:"")+"</td><td>"+(raw.bh!==undefined?raw.bh:"")+"</td><td style='background:#f1f5f9'><b>"+tot70+"</b></td></tr>";
+      }).join("");
+      var w=window.open("","","width=900,height=750");
+      w.document.write("<html dir='rtl'><head><title>كشف أعمال السنة 70%</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}th,td{border:1px solid #000;padding:5px}th{background:#eee}</style></head><body>"
+        +"<div style='display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px;font-weight:bold'><div>إدارة غرب المنصورة التعليمية<br>مدرسة الشيخ جاد الحق الإعدادية بنين</div><div style='text-align:center;font-size:15px'>كشف رصد أعمال السنة المجمّعة (70 درجة) — مادة: "+s.n+"<br><span style='font-size:12px'>"+tName+" | فصل: "+c+"</span></div><div>النهاية العظمى لأعمال السنة<br>70 درجة</div></div>"
+        +"<table><tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>متوسط التقييمات (20)</th><th>شهر 1 (15)</th><th>شهر 2 (15)</th><th>كراسة وواجب (10)</th><th>سلوك ومواظبة (10)</th><th>مجموع أعمال السنة (70)</th></tr>"+rows+"</table>"
+        +"<div style='display:flex;justify-content:space-between;margin-top:25px;font-weight:bold;font-size:12px'><div>معلم المادة<br><br>................</div><div>المراجع<br><br>................</div><div>رئيس الكنترول<br><br>................</div><div>مدير المدرسة<br><br>أ. ياسر عبد المحسن</div></div></body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r2.appendChild(bw);
+  }
+})();
+
 </script></body></html>
