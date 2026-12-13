@@ -1559,4 +1559,57 @@ window.applyGpRange=function(startIdx,cnt){
   }
 })();
 
+  ;(function(){
+  var s4=document.getElementById("s4");
+  if(s4 && !document.getElementById("cmpTermBtn")){
+    var r4=s4.querySelector(".row");
+    var bc=document.createElement("button");
+    bc.id="cmpTermBtn";bc.className="btn";bc.style.cssText="background:#4f46e5";
+    bc.textContent="⚖️ مقارنة أداء الترم الأول والثاني";
+    bc.onclick=function(){
+      var g=document.getElementById("g4").value,ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;});
+      var box=document.getElementById("cmpBox");
+      if(!box){box=document.createElement("div");box.id="cmpBox";box.style.cssText="background:#eef2ff;border:2px solid #4f46e5;border-radius:10px;padding:12px;margin:10px 0";s4.insertBefore(box,s4.children.item(2));}
+      var rows=ls.map(function(st){
+        var t1=0,t2=0;
+        SUBS.filter(function(s){return s.tot;}).forEach(function(s){
+          var k=st.seat+"_"+s.id;
+          t1+=calc(db.mk.t1[k],s).f;
+          t2+=calc(db.mk.t2[k],s).f;
+        });
+        t1=Math.round(t1*10)/10;t2=Math.round(t2*10)/10;
+        var diff=Math.round((t2-t1)*10)/10;
+        var stTxt=diff>0?"📈 تحسن (+"+diff+")":(diff<0?"📉 تراجع ("+diff+")":"➖ ثابت (0)");
+        var clsNm=diff>0?"pass":(diff<0?"fail":"");
+        return "<tr><td>"+st.seat+"</td><td style='text-align:right;padding-right:6px'>"+st.name+"</td><td><b>"+t1+"</b></td><td><b>"+t2+"</b></td><td class='"+clsNm+"'>"+stTxt+"</td></tr>";
+      }).join("");
+      box.innerHTML="<b>⚖️ تقرير مقارنة الأداء بين الفصل الدراسي الأول (280) والثاني (280):</b><table><tr><th>جلوس</th><th>اسم الطالب</th><th>مجموع الترم الأول</th><th>مجموع الترم الثاني</th><th>مؤشر التقدم</th></tr>"+rows+"</table>";
+    };
+    r4.appendChild(bc);
+  }
+  var s9=document.getElementById("s9");
+  if(s9 && !document.getElementById("secStickBtn")){
+    var r9=s9.querySelector(".row");
+    var bs=document.createElement("button");
+    bs.id="secStickBtn";bs.className="btn";bs.style.cssText="background:#be185d";
+    bs.textContent="🏷️ ملصقات الأرقام السرية (ستيكرز)";
+    bs.onclick=function(){
+      var g=document.getElementById("g9").value;
+      var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).slice().sort(function(a,b){return a.sec-b.sec;});
+      if(!ls.length)return alert("استورد الطلاب أولاً!");
+      var stickers=ls.map(function(st){
+        return "<div style='border:1.5px dashed #0f172a;border-radius:8px;padding:8px;text-align:center;page-break-inside:avoid'>"
+          +"<div style='font-size:10px;color:#475569'>مدرسة الشيخ جاد الحق — "+(g==="1"?"1ع":"2ع")+"</div>"
+          +"<div style='font-size:22px;font-weight:900;color:#0f172a;letter-spacing:2px;margin:2px 0'>"+st.sec+"</div>"
+          +"<div style='font-size:10px;color:#64748b'>الرقم السري</div></div>";
+      }).join("");
+      var w=window.open("","","width=850,height=750");
+      w.document.write("<html dir='rtl'><head><title>ملصقات الأرقام السرية</title><style>body{font-family:Tahoma;padding:12px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}</style></head><body><div class='grid'>"+stickers+"</div></body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r9.appendChild(bs);
+  }
+})();
+
+
 </script></body></html>
