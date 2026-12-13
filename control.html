@@ -1109,4 +1109,50 @@ window.applyGpRange=function(startIdx,cnt){
   }
 })();
 
+  ;(function(){
+  window.drawSt=function(){
+    var c=document.getElementById("c1").value,ls=db.sts.filter(function(x){return x.cls===c;});
+    var h="<tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>اللجنة</th><th>♿ دمج</th></tr>";
+    ls.forEach(function(st,i){
+      var badge=st.damg?" <span style='background:#fef08a;color:#854d0e;padding:1px 6px;border-radius:4px;font-size:11px'>[دمج]</span>":"";
+      h+="<tr><td>"+(i+1)+"</td><td><b>"+st.seat+"</b></td><td style='text-align:right;padding-right:8px'>"+st.name+badge+"</td>"
+        +"<td><b>لجنة "+(st["com"]||1)+"</b></td>"
+        +"<td><input type='checkbox' "+(st.damg?"checked":"")+" onclick='toggleDamg("+st.seat+")'></td></tr>";
+    });
+    document.getElementById("tSt").innerHTML=h;
+  };
+  window.safeDelSt=function(seat){
+    var st=db.sts.find(function(x){return x.seat===seat;});
+    if(!st)return;
+    var pw=prompt("⚠️ تأكيد أمني: لحذف الطالب ("+st.name+") نهائيًا، أدخل كلمة سر الكنترول:");
+    if(pw===null)return;
+    if(pw!==(db.pw||"2026"))return alert("❌ كلمة السر غير صحيحة! تم إلغاء الحذف.");
+    db.sts=db.sts.filter(function(x){return x.seat!==seat;});
+    sv();drawAll();runQuickSearch();
+    alert("✅ تم حذف الطالب ("+st.name+") بنجاح.");
+  };
+  window.runQuickSearch=function(){
+    var q=String(document.getElementById("qStIn").value||"").trim();
+    var box=document.getElementById("qResBox");
+    if(!q){box.style.display="none";return;}
+    var fnd=db.sts.filter(function(st){
+      return st.name.indexOf(q)!==-1 || String(st.seat)===q || String(st.sec)===q;
+    }).slice(0,5);
+    if(!fnd.length){box.style.display="block";box.innerHTML="<b style='color:#dc2626'>❌ لا يوجد طالب مطابق للبحث!</b>";return;}
+    box.style.display="block";
+    box.innerHTML=fnd.map(function(st){
+      var sm=getSum(st);
+      var subsHtml=SUBS.map(function(s){var c=sm.res[s.id];return"<td class='"+(c.ok?"":"fail")+"'>"+(c.abs?"غ":c.f)+"</td>";}).join("");
+      return "<div style='border:1px solid #93c5fd;border-radius:8px;padding:8px;margin-bottom:8px;background:#f8fafc'>"
+        +"<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-weight:bold;margin-bottom:6px;font-size:13px'>"
+        +"<span>👤 <b>"+st.name+"</b> "+(st.damg?"[دمج]":"")+"</span>"
+        +"<span>جلوس: <b style='color:#1e3a8a'>"+st.seat+"</b> | لجنة: <b>"+(st["com"]||1)+"</b> | سري: <b style='color:#7c3aed'>"+(st.sec||"—")+"</b></span>"
+        +"<span class='"+(sm.ok?"pass":"fail")+"' style='padding:2px 8px;border-radius:4px'>"+(sm.ok?"ناجح ("+sm.tot+" / "+sm.pct+"%)":"دور ثانٍ: "+sm.fls.join("، "))+"</span>"
+        +"<button class='btn' style='background:#dc2626;padding:3px 10px;font-size:11px' onclick='safeDelSt("+st.seat+")'>🗑️ حذف الطالب نهائيًا</button></div>"
+        +"<table><tr>"+SUBS.map(function(s){return"<th>"+s.n+"</th>";}).join("")+"</tr><tr>"+subsHtml+"</tr></table></div>";
+    }).join("");
+  };
+  if(window.drawSt)drawSt();
+})();
+
 </script></body></html>
