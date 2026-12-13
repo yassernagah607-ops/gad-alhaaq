@@ -1468,4 +1468,38 @@ window.applyGpRange=function(startIdx,cnt){
   }
 })();
 
+
+  ;(function(){
+  var s6=document.getElementById("s6");
+  if(s6 && !document.getElementById("finalPackBtn")){
+    var r6=s6.querySelector(".row");
+    var bf=document.createElement("button");
+    bf.id="finalPackBtn";bf.className="btn";bf.style.cssText="background:#0f172a";
+    bf.textContent="📚 طباعة ملف التجميع الختامي الشامل";
+    bf.onclick=function(){
+      var tm=document.getElementById("termSel").value;
+      var tTitle=tm==="t1"?"الفصل الدراسي الأول 2026 / 2027":"نهاية العام الدراسي 2026 / 2027";
+      var statRows=["1","2"].map(function(g){
+        var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).map(getSum);
+        var tot=ls.length,pas=ls.filter(function(x){return x.ok;}).length,fl=tot-pas,pct=tot?Math.round((pas/tot)*1000)/10:0;
+        return "<tr><td><b>الصف "+(g==="1"?"الأول":"الثاني")+" الإعدادي</b></td><td>"+tot+"</td><td>"+pas+"</td><td>"+fl+"</td><td><b>"+pct+"%</b></td></tr>";
+      }).join("");
+      var topsHtml=["1","2"].map(function(g){
+        var tops=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).map(getSum).sort(function(a,b){return b.tot-a.tot;}).slice(0,5);
+        return "<h4>🏆 الخمسة الأوائل — الصف "+(g==="1"?"الأول":"الثاني")+" الإعدادي:</h4><table><tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>اللجنة</th><th>المجموع</th><th>النسبة</th></tr>"
+          +tops.map(function(x,i){return"<tr><td>"+(i+1)+"</td><td>"+x.st.seat+"</td><td>"+x.st.name+"</td><td>لجنة "+(x.st["com"]||1)+"</td><td><b>"+x.tot+"</b></td><td><b>"+x.pct+"%</b></td></tr>";}).join("")+"</table>";
+      }).join("");
+      var logsHtml=(db.logs&&db.logs.length)?("<h4>🕵️ سجل المراجعة الأمني ("+db.logs.length+" حركة):</h4><table><tr><th>التاريخ</th><th>الكود</th><th>الخانة</th><th>السابقة</th><th>الجديدة</th></tr>"+db.logs.slice(0,30).map(function(x){return"<tr><td>"+x.dt+"</td><td>"+x.k+"</td><td>"+x.fl+"</td><td>"+x.oldV+"</td><td>"+x.newV+"</td></tr>";}).join("")+"</table>"):"<p><b>🕵️ سجل المراجعة الأمني:</b> لا توجد أي تعديلات مسجلة.</p>";
+      var w=window.open("","","width=900,height=750");
+      w.document.write("<html dir='rtl'><head><title>ملف التجميع الختامي للكنترول</title><style>body{font-family:Tahoma;padding:20px;line-height:1.6}table{width:100%;border-collapse:collapse;font-size:12px;text-align:center;margin-bottom:14px}th,td{border:1px solid #000;padding:5px}th{background:#eee}</style></head><body>"
+        +"<div style='text-align:center;font-weight:bold;border-bottom:3px double #000;padding-bottom:10px;margin-bottom:15px'>مديرية التربية والتعليم بالدقهلية — إدارة غرب المنصورة التعليمية<br>مدرسة الشيخ جاد الحق الإعدادية بنين<br><span style='font-size:18px'>التقرير الختامي الشامل لأعمال الكنترول ("+tTitle+")</span></div>"
+        +"<h4>1️⃣ ملخص الإحصاء العام للنتيجة:</h4><table><tr><th>الصف</th><th>المقيدون</th><th>الناجحون</th><th>دور ثانٍ</th><th>النسبة</th></tr>"+statRows+"</table>"
+        +topsHtml+logsHtml
+        +"<br><div style='display:flex;justify-content:space-between;font-weight:bold;margin-top:20px'><span>رئيس الكنترول<br><br>....................</span><span>وكيل شئون الطلبة<br><br>....................</span><span>مدير المدرسة<br><br>أ. ياسر عبد المحسن</span></div></body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r6.appendChild(bf);
+  }
+})();
+
 </script></body></html>
