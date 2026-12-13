@@ -1612,4 +1612,61 @@ window.applyGpRange=function(startIdx,cnt){
 })();
 
 
+  ;(function(){
+  var s7=document.getElementById("s7");
+  if(s7 && !document.getElementById("specCaseBtn")){
+    var r7=s7.querySelector(".row");
+    var bs=document.createElement("button");
+    bs.id="specCaseBtn";bs.className="btn";bs.style.cssText="background:#991b1b";
+    bs.textContent="🚑 محضر حالة خاصة / طارئة";
+    bs.onclick=function(){
+      var seat=prompt("أدخل رقم جلوس الطالب صاحب الحالة الخاصة:");
+      if(!seat)return;
+      var st=db.sts.find(function(x){return String(x.seat)===seat.trim();});
+      if(!st)return alert("❌ رقم الجلوس غير موجود!");
+      var cType=prompt("اختر نوع الحالة (اكتب الرقم 1 أو 2 أو 3):\n1 - لجنة خاصة / عذر مرضي بمرافق\n2 - محضر إخلال / غش في مادة\n3 - تأخر عن موعد اللجنة بعذر مقبول","1");
+      if(!cType)return;
+      var titles={"1":"محضر تخصيص لجنة خاصة / عذر مرضي","2":"محضر إثبات حالة غش / إخلال بنظام الامتحان","3":"محضر إثبات تأخر بعذر مقبول"};
+      var ttl=titles[cType.trim()]||titles["1"];
+      var note=prompt("اكتب تفاصيل الحالة والمادة (إن وجدت):","تم العرض على الزائرة الصحية / رئيس اللجنة واتخاذ اللازم قانونًا.");
+      var dt=new Date().toLocaleDateString("ar-EG");
+      var h="<div style='border:3px double #000;padding:20px;border-radius:12px;line-height:2;font-size:14px'>"
+        +"<div style='text-align:center;font-weight:bold;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px'>"
+        +"إدارة غرب المنصورة التعليمية — مدرسة الشيخ جاد الحق الإعدادية بنين<br><span style='font-size:17px'>"+ttl+"</span></div>"
+        +"<p>بتاريخ اليوم الموافق <b>("+dt+")</b>، وبشأن الطالب: <b>"+st.name+"</b> — رقم الجلوس: <b>"+st.seat+"</b> — المقيد بلجنة رقم: <b>"+(st["com"]||1)+"</b>.</p>"
+        +"<p><b>بيان الحالة والإجراء المتخذ:</b> "+note+"</p>"
+        +"<br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>مراقب الدور: ................</span><span>رئيس الكنترول: ................</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div></div>";
+      var w=window.open("","","width=850,height=700");
+      w.document.write("<html dir='rtl'><head><title>"+ttl+"</title><style>body{font-family:Tahoma;padding:20px}</style></head><body>"+h+"</body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r7.appendChild(bs);
+  }
+})();
+
+  ;(function(){
+  var s4=document.getElementById("s4");
+  if(s4 && !document.getElementById("chartBtn")){
+    var r4=s4.querySelector(".row");
+    var bc=document.createElement("button");
+    bc.id="chartBtn";bc.className="btn";bc.style.cssText="background:#0d9488";
+    bc.textContent="📊 الرسم البياني لنسب الفصول";
+    bc.onclick=function(){
+      var g=document.getElementById("g4").value;
+      var box=document.getElementById("chartBox");
+      if(!box){box=document.createElement("div");box.id="chartBox";box.style.cssText="background:#f0fdfa;border:2px solid #0d9488;border-radius:10px;padding:14px;margin:10px 0";s4.insertBefore(box,s4.children.item(2));}
+      var bars=CLS.filter(function(c){return c.indexOf(g+"/")===0;}).map(function(c){
+        var ls=db.sts.filter(function(x){return x.cls===c;}).map(getSum);
+        var tot=ls.length,pas=ls.filter(function(x){return x.ok;}).length;
+        var pct=tot?Math.round((pas/tot)*100):0;
+        var clr=pct>=85?"#16a34a":(pct>=65?"#0284c7":"#dc2626");
+        return "<div style='margin-bottom:8px'><div style='display:flex;justify-content:space-between;font-size:12px;font-weight:bold;margin-bottom:2px'><span>فصل "+c+" (ناجح "+pas+" من "+tot+")</span><span>"+pct+"%</span></div>"
+          +"<div style='background:#e2e8f0;border-radius:6px;height:16px;overflow:hidden'><div style='background:"+clr+";width:"+pct+"%;height:100%'></div></div></div>";
+      }).join("");
+      box.innerHTML="<b>📊 الرسم البياني المقارن لنسب النجاح بين الفصول (الصف "+(g==="1"?"الأول":"الثاني")+" الإعدادي):</b><div style='margin-top:10px'>"+bars+"</div>";
+    };
+    r4.appendChild(bc);
+  }
+})();
+
 </script></body></html>
