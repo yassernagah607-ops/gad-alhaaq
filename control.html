@@ -1502,4 +1502,61 @@ window.applyGpRange=function(startIdx,cnt){
   }
 })();
 
+  ;(function(){
+  var s6=document.getElementById("s6");
+  if(s6 && !document.getElementById("lockGradeBtn")){
+    var r6=s6.querySelector(".row");
+    var bl=document.createElement("button");
+    bl.id="lockGradeBtn";bl.className="btn";
+    bl.style.cssText="background:"+(db.locked?"#16a34a":"#dc2626");
+    bl.textContent=db.locked?"🔓 فك قفل الرصد النهائي":"🔒 قفل واعتماد الرصد النهائي";
+    bl.onclick=function(){
+      var pw=prompt(db.locked?"أدخل كلمة سر الكنترول لفك القفل:":"أدخل كلمة سر الكنترول لقفل وتجميد الرصد النهائي:");
+      if(pw===null)return;
+      if(pw!==(db.pw||"2026"))return alert("❌ كلمة السر غير صحيحة!");
+      db.locked=!db.locked;sv();
+      bl.style.background=db.locked?"#16a34a":"#dc2626";
+      bl.textContent=db.locked?"🔓 فك قفل الرصد النهائي":"🔒 قفل واعتماد الرصد النهائي";
+      alert(db.locked?"🔒 تم قفل وتجميد الرصد النهائي بنجاح!":"🔓 تم فك قفل الرصد والسماح بالتعديل.");
+    };
+    r6.appendChild(bl);
+  }
+  var origSetMk=window.setMk;
+  window.setMk=function(k,fl,inp,mx){
+    if(db.locked){alert("🔒 الرصد النهائي مقفول ومعتمد!");drawMk();return;}
+    origSetMk(k,fl,inp,mx);
+  };
+  var origSetSecMk=window.setSecMk;
+  window.setSecMk=function(seat,sid,inp){
+    if(db.locked){alert("🔒 الرصد النهائي مقفول ومعتمد!");drwSec();return;}
+    origSetSecMk(seat,sid,inp);
+  };
+})();
+;(function(){
+  var s5=document.getElementById("s5");
+  if(s5 && !document.getElementById("recCertBtn")){
+    var r5=s5.querySelector(".row");
+    var br=document.createElement("button");
+    br.id="recCertBtn";br.className="btn";br.style.cssText="background:#0f766e";
+    br.textContent="✍️ كشف توقيع استلام الشهادات";
+    br.onclick=function(){
+      var c=document.getElementById("c5").value,tm=document.getElementById("termSel").value;
+      var ls=db.sts.filter(function(x){return x.cls===c;}).map(getSum);
+      if(!ls.length)return alert("لا يوجد طلاب في هذا الفصل!");
+      var tTitle=tm==="t1"?"الفصل الدراسي الأول 2026 / 2027":"نهاية العام الدراسي 2026 / 2027";
+      var rows=ls.map(function(sm,i){
+        return "<tr><td>"+(i+1)+"</td><td><b>"+sm.st.seat+"</b></td><td style='text-align:right;padding-right:6px'>"+sm.st.name+"</td>"
+          +"<td><b>"+(sm.ok?"ناجح":"دور ثانٍ")+"</b></td><td>........................</td><td>....................</td><td>............</td></tr>";
+      }).join("");
+      var w=window.open("","","width=900,height=750");
+      w.document.write("<html dir='rtl'><head><title>سجل استلام الشهادات</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}th,td{border:1px solid #000;padding:6px}th{background:#eee}</style></head><body>"
+        +"<h3 style='text-align:center'>سجل تسليم إخطارات النجاح والشهادات لأولياء الأمور ("+tTitle+")<br>مدرسة الشيخ جاد الحق الإعدادية بنين — فصل: "+c+"</h3>"
+        +"<table><tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>النتيجة</th><th>اسم المستلم (ولي الأمر)</th><th>الرقم القومي</th><th>التوقيع</th></tr>"+rows+"</table>"
+        +"<br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>مسئول التسليم: ................</span><span>رئيس الكنترول: ................</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div></body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r5.appendChild(br);
+  }
+})();
+
 </script></body></html>
