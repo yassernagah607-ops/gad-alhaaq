@@ -1217,5 +1217,87 @@ window.applyGpRange=function(startIdx,cnt){
     };
   }
 })();
+;(function(){
+  var s7=document.getElementById("s7");
+  if(!s7)return;
+  var r7=s7.querySelector(".row");
+  if(!document.getElementById("sub7Sel")){
+    var sel=document.createElement("select");
+    sel.id="sub7Sel";
+    sel.style.cssText="background:#fefce8;font-weight:bold;border:2px solid #1e3a8a";
+    sel.innerHTML=SUBS.map(function(s){return"<option value='"+s.id+"'>المادة: "+s.n+"</option>";}).join("");
+    r7.insertBefore(sel,r7.children.item(1));
+  }
+  function getChosenSub(){
+    var sid=document.getElementById("sub7Sel").value;
+    return SUBS.find(function(x){return x.id===sid;})||SUBS[0];
+  }
+  function showComReport(html){
+    var box=document.getElementById("comRepBox");
+    if(!box){
+      box=document.createElement("div");box.id="comRepBox";
+      box.style.cssText="background:#fff;border:2px solid #0f172a;border-radius:12px;padding:15px;margin:10px 0";
+      s7.insertBefore(box,document.getElementById("comBox"));
+    }
+    box.innerHTML="<div class='row np' style='justify-content:flex-end;margin-bottom:8px'>"
+      +"<button class='btn' style='background:#0f172a' onclick='printComRep()'>🖨️ طباعة هذا المحضر</button>"
+      +"<button class='btn' style='background:#dc2626' onclick='document.getElementById(\"comRepBox\").style.display=\"none\"'>✖ إغلاق</button></div>"
+      +"<div id='comRepBody'>"+html+"</div>";
+    box.style.display="block";
+  }
+  var bq=document.getElementById("openQBtn");
+  if(bq){
+    bq.onclick=function(){
+      var subObj=getChosenSub(),dt=new Date().toLocaleDateString("ar-EG");
+      var h="<div style='border:3px double #000;padding:18px;border-radius:10px;line-height:2;font-size:13px'>"
+        +"<div style='text-align:center;font-weight:bold;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px'>"
+        +"إدارة غرب المنصورة التعليمية — مدرسة الشيخ جاد الحق الإعدادية بنين<br><span style='font-size:16px'>محضر إثبات فتح مظروف أسئلة الامتحان</span></div>"
+        +"<p>إنه في يوم الموافق <b>("+dt+")</b> وفي تمام الساعة الثامنة وخمسين دقيقة صباحًا (قبل بدء اللجنة بعشر دقائق)، قامت اللجنة الثلاثية المشكلة أدناه بفحص مظروف أسئلة مادة: <b>("+subObj.n+")</b>، وتبيّن أن المظروف سليم ومغلق بالجمع الأحمر والأختام الرسمية، وتم فتحه في حضور السادة الموقّعين أدناه وتوزيع الأسئلة على اللجان في الموعد المحدد.</p>"
+        +"<table><tr><th>م</th><th>الاسم</th><th>الصفة باللجنة</th><th>التوقيع</th></tr>"
+        +"<tr><td>1</td><td>....................................</td><td>مراقب الدور</td><td>................</td></tr>"
+        +"<tr><td>2</td><td>....................................</td><td>أقدم الملاحظين</td><td>................</td></tr>"
+        +"<tr><td>3</td><td>....................................</td><td>عضو الكنترول</td><td>................</td></tr></table>"
+        +"<br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>رئيس الكنترول: ................</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div></div>";
+      showComReport(h);
+    };
+  }
+  var be=document.getElementById("envBtn");
+  if(be){
+    be.onclick=function(){
+      var subObj=getChosenSub(),tm=document.getElementById("termSel").value;
+      var g1=db.sts.filter(function(x){return x.cls.indexOf("1/")===0;});
+      var g2=db.sts.filter(function(x){return x.cls.indexOf("2/")===0;});
+      var mx=Math.max(Math.ceil(g1.length/20),Math.ceil(g2.length/20));
+      var h="<h3 style='text-align:center;margin:0 0 10px'>محضر استلام وتسليم مظاريف أوراق الإجابة — مادة: "+subObj.n+"<br>مدرسة الشيخ جاد الحق الإعدادية بنين</h3>"
+        +"<table><tr><th>اللجنة</th><th>عدد الأوراق المستلمة</th><th>عدد الغياب</th><th>توقيع الملاحظ المسلّم</th><th>توقيع عضو الكنترول المستلم</th><th>توقيع مقدر الدرجات</th></tr>";
+      for(var i=1;i<=mx;i++){
+        var lAll=g1.slice((i-1)*20,i*20).concat(g2.slice((i-1)*20,i*20));
+        var absN=lAll.filter(function(st){var raw=(db.mk[tm]&&db.mk[tm][st.seat+"_"+subObj.id])||{};return String(raw.ex||"").trim()==="غ";}).length;
+        h+="<tr><td><b>لجنة "+i+"</b></td><td><b>"+(lAll.length-absN)+"</b></td><td>"+absN+"</td><td>............</td><td>............</td><td>............</td></tr>";
+      }
+      h+="</table><br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>مسئول السري: ............</span><span>رئيس الكنترول: ............</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div>";
+      showComReport(h);
+    };
+  }
+  var ba=document.getElementById("absRepBtn");
+  if(ba){
+    ba.onclick=function(){
+      var subObj=getChosenSub(),tm=document.getElementById("termSel").value,dt=new Date().toLocaleDateString("ar-EG");
+      var g1=db.sts.filter(function(x){return x.cls.indexOf("1/")===0;});
+      var g2=db.sts.filter(function(x){return x.cls.indexOf("2/")===0;});
+      var mx=Math.max(Math.ceil(g1.length/20),Math.ceil(g2.length/20));
+      var h="<h3 style='text-align:center;margin:0 0 10px'>محضر إثبات الغياب اليومي للجان — مادة: "+subObj.n+" ("+dt+")<br>مدرسة الشيخ جاد الحق الإعدادية بنين</h3>"
+        +"<table><tr><th>اللجنة</th><th>مقيد</th><th>حاضر</th><th>غائب</th><th>أرقام جلوس وأسماء الطلاب الغائبين</th><th>توقيع الملاحظين</th></tr>";
+      for(var i=1;i<=mx;i++){
+        var lAll=g1.slice((i-1)*20,i*20).concat(g2.slice((i-1)*20,i*20));
+        var absLs=lAll.filter(function(st){var raw=(db.mk[tm]&&db.mk[tm][st.seat+"_"+subObj.id])||{};return String(raw.ex||"").trim()==="غ";});
+        var absTxt=absLs.length?absLs.map(function(st){return st.seat+" ("+st.name+")";}).join(" ، "):"لا يوجد غياب";
+        h+="<tr><td><b>لجنة "+i+"</b></td><td>"+lAll.length+"</td><td>"+(lAll.length-absLs.length)+"</td><td><b>"+absLs.length+"</b></td><td style='text-align:right'>"+absTxt+"</td><td>............</td></tr>";
+      }
+      h+="</table><br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>مراقب الدور: ............</span><span>رئيس الكنترول: ............</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div>";
+      showComReport(h);
+    };
+  }
+})();
 
 </script></body></html>
