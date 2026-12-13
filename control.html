@@ -753,5 +753,51 @@ window.applyGpRange=function(startIdx,cnt){
     r4.appendChild(bt);
   }
 })();
-  
+
+
+  ;(function(){
+  window.toggleDamg=function(seat){
+    var st=db.sts.find(function(x){return x.seat===seat;});
+    if(!st)return;
+    st.damg=!st.damg;
+    sv();drawAll();
+  };
+  window.drawSt=function(){
+    var c=document.getElementById("c1").value,ls=db.sts.filter(function(x){return x.cls===c;});
+    var h="<tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>اللجنة</th><th>♿ دمج</th><th>حذف</th></tr>";
+    ls.forEach(function(st,i){
+      var badge=st.damg?" <span style='background:#fef08a;color:#854d0e;padding:1px 6px;border-radius:4px;font-size:11px'>[دمج]</span>":"";
+      h+="<tr><td>"+(i+1)+"</td><td><b>"+st.seat+"</b></td><td style='text-align:right;padding-right:8px'>"+st.name+badge+"</td>"
+        +"<td><b>لجنة "+(st["com"]||1)+"</b></td>"
+        +"<td><input type='checkbox' "+(st.damg?"checked":"")+" onclick='toggleDamg("+st.seat+")'></td>"
+        +"<td><button style='background:#dc2626;color:#fff;border:0;border-radius:4px;padding:2px 8px;cursor:pointer' onclick='delOneSt("+st.seat+")'>✖ حذف</button></td></tr>";
+    });
+    document.getElementById("tSt").innerHTML=h;
+  };
+  var oldCalc=window.calc;
+  window.calc=function(raw,s){
+    var res=oldCalc(raw,s);
+    return res;
+  };
+  var oldGetSum=window.getSum;
+  window.getSum=function(st){
+    var sm=oldGetSum(st);
+    if(st.damg){
+      var tm=document.getElementById("termSel").value,fls=new Array();
+      SUBS.forEach(function(s){
+        var k=st.seat+"_"+s.id,r1=calc(db.mk.t1[k],s),r2=calc(db.mk.t2[k],s);
+        var isAbs=(tm==="t1")?r1.abs:(r1.abs||r2.abs);
+        var minReq=(tm==="t1")?s.min:(s.min*2);
+        var okD=(!isAbs)&&(sm.res[s.id].f>=minReq);
+        sm.res[s.id].ok=okD;
+        if(!okD)fls.push(s.n+(isAbs?" (غ)":""));
+      });
+      sm.fls=fls;
+      sm.ok=fls.length===0;
+    }
+    return sm;
+  };
+  if(window.drawAll)drawAll();
+})();
+
 </script></body></html>
