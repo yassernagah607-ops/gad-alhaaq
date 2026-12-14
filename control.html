@@ -1789,4 +1789,92 @@ window.applyGpRange=function(startIdx,cnt){
   }
 })();
 
+
+  ;(function(){
+  var s7=document.getElementById("s7");
+  if(s7 && !document.getElementById("roomMapBtn")){
+    var r7=s7.querySelector(".row");
+    var bm=document.createElement("button");
+    bm.id="roomMapBtn";bm.className="btn";bm.style.cssText="background:#4f46e5";
+    bm.textContent="🗺️ خريطة توزيع اللجان على الحجرات";
+    bm.onclick=function(){
+      var g1=db.sts.filter(function(x){return x.cls.indexOf("1/")===0;});
+      var g2=db.sts.filter(function(x){return x.cls.indexOf("2/")===0;});
+      var mx=Math.max(Math.ceil(g1.length/20),Math.ceil(g2.length/20));
+      if(!mx)return alert("استورد الطلاب أولاً!");
+      if(!db.rooms)db.rooms={};
+      var rows="";
+      for(var i=1;i<=mx;i++){
+        var l1=g1.slice((i-1)*20,i*20),l2=g2.slice((i-1)*20,i*20);
+        var s1=l1.length?l1.slice(0,1).pop().seat+" - "+l1.slice(-1).pop().seat:"—";
+        var s2=l2.length?l2.slice(0,1).pop().seat+" - "+l2.slice(-1).pop().seat:"—";
+        var rm=db.rooms[i]||("حجرة فصل "+i+" (الدور الأرضي)");
+        rows+="<tr><td><b>لجنة "+i+"</b></td><td>"+s1+"</td><td>"+s2+"</td><td>"+(l1.length+l2.length)+"</td><td><input type='text' value='"+rm+"' style='width:220px' onchange='db.rooms["+i+"]=this.value;sv()'></td></tr>";
+      }
+      var box=document.getElementById("comRepBox");
+      if(!box){box=document.createElement("div");box.id="comRepBox";box.style.cssText="background:#fff;border:2px solid #0f172a;border-radius:12px;padding:15px;margin:10px 0";s7.insertBefore(box,document.getElementById("comBox"));}
+      box.innerHTML="<div class='row np' style='justify-content:space-between;margin-bottom:8px'><b>🗺️ خريطة توزيع اللجان على حجرات المدرسة (عدّل اسم الحجرة واضغط طباعة):</b><div><button class='btn' style='background:#0f172a' onclick='printRoomMap()'>🖨️ طباعة الخريطة للفناء</button> <button class='btn' style='background:#dc2626' onclick='document.getElementById(\"comRepBox\").style.display=\"none\"'>✖</button></div></div>"
+        +"<div id='rmMapBody'><table><tr><th>اللجنة</th><th>أولى إعدادي</th><th>ثانية إعدادي</th><th>العدد</th><th>مقر اللجنة والحجرة</th></tr>"+rows+"</table></div>";
+      box.style.display="block";
+    };
+    r7.appendChild(bm);
+  }
+  window.printRoomMap=function(){
+    var tbl=document.getElementById("rmMapBody").cloneNode(true);
+    tbl.querySelectorAll("input").forEach(function(inp){inp.parentElement.textContent=inp.value;});
+    var w=window.open("","","width=900,height=750");
+    w.document.write("<html dir='rtl'><head><title>خريطة اللجان</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;font-size:13px;text-align:center}th,td{border:1px solid #000;padding:6px}th{background:#eee}</style></head><body><h3 style='text-align:center'>دليل وخريطة توزيع اللجان على حجرات المدرسة<br>مدرسة الشيخ جاد الحق الإعدادية بنين</h3>"+tbl.innerHTML+"<br><div style='text-align:left;font-weight:bold'>مدير المدرسة: أ. ياسر عبد المحسن</div></body></html>");
+    w.document.close();w.focus();setTimeout(function(){w.print();},300);
+  };
+  var s4=document.getElementById("s4");
+  if(s4 && !document.getElementById("dropOutBtn")){
+    var r4=s4.querySelector(".row");
+    var bd=document.createElement("button");
+    bd.id="dropOutBtn";bd.className="btn";bd.style.cssText="background:#64748b";
+    bd.textContent="🚫 كشف المنقطعين (غياب كلي)";
+    bd.onclick=function(){
+      var g=document.getElementById("g4").value,ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;});
+      var drops=ls.filter(function(st){
+        var sm=getSum(st);
+        return SUBS.every(function(s){return sm.res[s.id].abs;});
+      });
+      if(!drops.length)return alert("🎉 لا يوجد طلاب منقطعون (غائبون في جميع المواد) بهذا الصف!");
+      var w=window.open("","","width=800,height=700");
+      w.document.write("<html dir='rtl'><head><title>كشف المنقطعين</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;text-align:center}th,td{border:1px solid #000;padding:6px}th{background:#eee}</style></head><body><h3 style='text-align:center'>كشف الطلاب المنقطعين (غائبون في جميع المواد) — الصف "+(g==="1"?"الأول":"الثاني")+" الإعدادي<br>مدرسة الشيخ جاد الحق الإعدادية بنين</h3><table><tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>اللجنة</th><th>الحالة</th></tr>"+drops.map(function(st,i){return"<tr><td>"+(i+1)+"</td><td><b>"+st.seat+"</b></td><td style='text-align:right'>"+st.name+"</td><td>لجنة "+(st["com"]||1)+"</td><td>غائب كلي (منقطع)</td></tr>";}).join("")+"</table><br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>رئيس الكنترول: ................</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div></body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r4.appendChild(bd);
+  }
+})();
+;(function(){
+  var s3=document.getElementById("s3");
+  if(s3 && !document.getElementById("actSheetBtn")){
+    var r3=s3.querySelector(".row");
+    var ba=document.createElement("button");
+    ba.id="actSheetBtn";ba.className="btn";ba.style.cssText="background:#7c3aed";
+    ba.textContent="🎨 شيت الأنشطة والمواد غير المضافة";
+    ba.onclick=function(){
+      var g=document.getElementById("g3").value,tm=document.getElementById("termSel").value;
+      var ls=db.sts.filter(function(x){return g==="all"||x.cls.indexOf(g+"/")===0;});
+      var nonTot=SUBS.filter(function(s){return!s.tot;});
+      var tTitle=tm==="t1"?"الفصل الدراسي الأول":"نهاية العام الدراسي";
+      var rows=ls.map(function(st){
+        var sm=getSum(st);
+        return "<tr><td>"+st.seat+"</td><td>لجنة "+(st["com"]||1)+"</td><td style='text-align:right'>"+st.name+"</td>"+nonTot.map(function(s){var c=sm.res[s.id];return"<td>"+(c.abs?"غ":c.f)+"</td>";}).join("")+"</tr>";
+      }).join("");
+      var w=window.open("","","width=950,height=750");
+      w.document.write("<html dir='rtl'><head><title>شيت الأنشطة والمواد غير المضافة</title><style>body{font-family:Tahoma;padding:15px}table{width:100%;border-collapse:collapse;font-size:11px;text-align:center}th,td{border:1px solid #000;padding:4px}th{background:#eee}</style></head><body><h3 style='text-align:center'>شيت درجات المواد غير المضافة للمجموع والأنشطة التربوية ("+tTitle+")<br>مدرسة الشيخ جاد الحق الإعدادية بنين</h3><table><tr><th>جلوس</th><th>اللجنة</th><th>اسم الطالب</th>"+nonTot.map(function(s){return"<th>"+s.n+"</th>";}).join("")+"</tr>"+rows+"</table><br><div style='display:flex;justify-content:space-between;font-weight:bold;font-size:12px'><span>معلمو الأنشطة: ................</span><span>رئيس الكنترول: ................</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div></body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r3.appendChild(ba);
+  }
+  if(s3 && !document.getElementById("sheetSignFooter")){
+    var ft=document.createElement("div");ft.id="sheetSignFooter";
+    ft.style.cssText="margin-top:14px;border:2px solid #0f172a;border-radius:8px;padding:10px;background:#f8fafc";
+    ft.innerHTML="<table><tr><th>المراجع الأول (قراءة)</th><th>المراجع الثاني (شاشة)</th><th>مراجع الرأفة</th><th>رئيس لجنة الكنترول</th><th>يُعتمد مدير المدرسة</th></tr>"
+      +"<tr><td style='height:32px'>................</td><td>................</td><td>................</td><td>................</td><td><b>أ. ياسر عبد المحسن</b></td></tr></table>";
+    s3.appendChild(ft);
+  }
+})();
+
 </script></body></html>
