@@ -2357,4 +2357,35 @@ window.applyGpRange=function(startIdx,cnt){
   }
 })();
 
+
+  ;(function(){
+  var pb=document.getElementById("permBtn");
+  if(pb)pb.textContent="👥 صلاحيات المستخدمين والكنترول";
+  window.drawCert=function(){
+    var c=document.getElementById("c5").value,tm=document.getElementById("termSel").value,ls=db.sts.filter(function(x){return x.cls===c;}).map(getSum);
+    var ttl=tm==="t1"?"إخطار نتيجة الفصل الدراسي الأول 2026 / 2027":"إخطار نتيجة نهاية العام الدراسي 2026 / 2027";
+    var mSubs=SUBS.filter(function(s){return s.tot;});
+    var oSubs=SUBS.filter(function(s){return!s.tot;});
+    document.getElementById("cBox").innerHTML=ls.map(function(sm){
+      var kd=sm.st.kead&&sm.st.kead!=="مستجد"?" ("+sm.st.kead+")":"";
+      var h="<div class='cert' style='border:3px double #1e3a8a;border-radius:12px;padding:14px;margin-bottom:16px;page-break-inside:avoid;background:#fff'>"
+        +"<div style='display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;font-weight:bold;font-size:12px'>"
+        +"<div>مديرية التربية والتعليم بالدقهلية<br>إدارة غرب المنصورة التعليمية<br>مدرسة الشيخ جاد الحق الإعدادية بنين</div>"
+        +"<div style='text-align:center'><div style='background:#1e3a8a;color:#fff;padding:4px 14px;border-radius:8px;font-size:14px'>"+ttl+"</div><div style='margin-top:4px;font-size:11px;color:#475569'>الصف "+(c.indexOf("1/")===0?"الأول":"الثاني")+" الإعدادي</div></div>"
+        +"<div style='text-align:left'>رقم الجلوس: <b style='font-size:14px;color:#1e3a8a'>"+sm.st.seat+"</b><br>اللجنة: <b>لجنة "+(sm.st["com"]||1)+"</b></div></div>"
+        +"<div style='margin-bottom:8px;font-size:13px;background:#f8fafc;padding:6px 10px;border-radius:6px;border:1px solid #cbd5e1'>اسم الطالب: <b style='font-size:14px'>"+sm.st.name+"</b>"+kd+"</div>"
+        +"<table><tr><th>المواد الأساسية</th>"+mSubs.map(function(s){return"<th>"+s.n+"</th>";}).join("")+"<th style='background:#e0f2fe'>المجموع الكلي</th><th style='background:#e0f2fe'>النسبة</th></tr>"
+        +"<tr><td>النهاية العظمى</td>"+mSubs.map(function(s){return"<td>"+(tm==="t1"?s.max:s.max*2)+"</td>";}).join("")+"<td><b>"+sm.mx+"</b></td><td>100%</td></tr>"
+        +"<tr><td>درجة الطالب</td>"+mSubs.map(function(s){var cell=sm.res[s.id];return"<td class='"+(cell.ok?"":"fail")+"'><b>"+(cell.abs?"غ":cell.f)+"</b></td>";}).join("")+"<td style='background:#f0fdf4;font-size:14px'><b>"+sm.tot+"</b></td><td style='background:#f0fdf4;font-size:14px'><b>"+sm.pct+"%</b></td></tr></table>"
+        +"<table style='margin-top:6px'><tr><th>مواد لا تضاف للمجموع</th>"+oSubs.map(function(s){return"<th>"+s.n+" ("+(tm==="t1"?s.max:s.max*2)+")</th>";}).join("")+"</tr>"
+        +"<tr><td>درجة الطالب</td>"+oSubs.map(function(s){var cell=sm.res[s.id];return"<td class='"+(cell.ok?"":"fail")+"'><b>"+(cell.abs?"غ":cell.f)+"</b></td>";}).join("")+"</tr></table>"
+        +"<div style='display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px dashed #94a3b8;font-weight:bold;font-size:12px'>"
+        +"<div class='"+(sm.ok?"pass":"fail")+"' style='padding:5px 12px;border-radius:6px;font-size:13px'>النتيجة: "+(sm.ok?(sm.hasRaf?"✅ ناجح بالرأفة القانونية ومنقول للصف الأعلى":"✅ ناجح ومنقول للصف الأعلى"):"⚠️ له دور ثانٍ في: "+sm.fls.join(" ، "))+"</div>"
+        +"<div>رئيس الكنترول: ................</div><div>مدير المدرسة: أ. ياسر عبد المحسن</div></div></div>";
+      return h;
+    }).join("");
+  };
+  if(window.drawCert)drawCert();
+})();
+
 </script></body></html>
