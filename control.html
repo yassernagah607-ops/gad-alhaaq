@@ -2388,4 +2388,118 @@ window.applyGpRange=function(startIdx,cnt){
   if(window.drawCert)drawCert();
 })();
 
+
+  ;(function(){
+  var s4=document.getElementById("s4");
+  if(s4 && !document.getElementById("rafRepBtn")){
+    var r4=s4.querySelector(".row");
+    var br=document.createElement("button");
+    br.id="rafRepBtn";br.className="btn";br.style.cssText="background:#b45309";
+    br.textContent="📜 كشف المستفيدين من الرأفة (للموجهين)";
+    br.onclick=function(){
+      if(!db.raafa || !Object.keys(db.raafa).length)return alert("⚠️ لم يتم منح درجات رأفة لأي طالب بعد!");
+      var g=document.getElementById("g4").value;
+      var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0 && db.raafa[x.seat];});
+      if(!ls.length)return alert("لا يوجد طلاب مستفيدون من الرأفة في هذا الصف.");
+      var rows=ls.map(function(st,i){
+        var rMap=db.raafa[st.seat],details=[],totAdd=0;
+        SUBS.forEach(function(s){
+          if(rMap[s.id]){details.push(s.n+" (+"+rMap[s.id]+")");totAdd+=Number(rMap[s.id]);}
+        });
+        var sm=getSum(st);
+        return "<tr><td>"+(i+1)+"</td><td><b>"+st.seat+"</b></td><td style='text-align:right;padding-right:6px'>"+st.name+"</td><td>لجنة "+(st["com"]||1)+"</td><td>"+details.join(" ، ")+"</td><td><b>"+Math.round(totAdd*10)/10+"</b></td><td><b>"+sm.tot+"</b></td></tr>";
+      }).join("");
+      var w=window.open("","","width=900,height=750");
+      w.document.write("<html dir='rtl'><head><title>كشف الرأفة المعتمد</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}th,td{border:1px solid #000;padding:5px}th{background:#eee}</style></head><body>"
+        +"<h3 style='text-align:center'>كشف الطلاب المستفيدين من درجات الرأفة القانونية — الصف "+(g==="1"?"الأول":"الثاني")+" الإعدادي<br>مدرسة الشيخ جاد الحق الإعدادية بنين</h3>"
+        +"<table><tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>اللجنة</th><th>المواد ودرجات الرأفة</th><th>إجمالي الرأفة</th><th>المجموع بعد الرأفة</th></tr>"+rows+"</table>"
+        +"<br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>لجنة الرأفة: ................</span><span>الموجه المتابع: ................</span><span>رئيس الكنترول: ................</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div></body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r4.appendChild(br);
+    var bk=document.createElement("button");
+    bk.id="keadStatBtn";bk.className="btn";bk.style.cssText="background:#0f766e";
+    bk.textContent="📋 إحصاء نوع القيد (مستجد/معيد/منازل/دمج)";
+    bk.onclick=function(){
+      var g=document.getElementById("g4").value,ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;});
+      var cats=[{n:"مستجد",f:function(x){return !x.damg && (!x.kead||x.kead==="مستجد");}},{n:"باقٍ للإعادة",f:function(x){return !x.damg && x.kead==="معيد";}},{n:"منازل",f:function(x){return !x.damg && x.kead==="منازل";}},{n:"دمج تعليمي",f:function(x){return !!x.damg;}}];
+      var rows=cats.map(function(c){
+        var sub=ls.filter(c.f).map(getSum),tot=sub.length,pas=sub.filter(function(x){return x.ok;}).length,fl=tot-pas,pct=tot?Math.round((pas/tot)*1000)/10:0;
+        return "<tr><td><b>"+c.n+"</b></td><td>"+tot+"</td><td class='pass'>"+pas+"</td><td class='fail'>"+fl+"</td><td><b>"+pct+"%</b></td></tr>";
+      }).join("");
+      var box=document.getElementById("keadBox");
+      if(!box){box=document.createElement("div");box.id="keadBox";box.style.cssText="background:#f0fdfa;border:2px solid #0f766e;border-radius:10px;padding:12px;margin:10px 0";s4.insertBefore(box,s4.children.item(2));}
+      box.innerHTML="<b>📋 إحصاء النتيجة حسب نوع القيد (الصف "+(g==="1"?"الأول":"الثاني")+" الإعدادي):</b><table><tr><th>نوع القيد</th><th>المقيدون</th><th>الناجحون</th><th>دور ثانٍ</th><th>النسبة المئوية</th></tr>"+rows+"</table>";
+    };
+    r4.appendChild(bk);
+  }
+})();
+;(function(){
+  var s2=document.getElementById("s2");
+  if(s2 && !document.getElementById("pasteExcelBtn")){
+    var r2=s2.querySelectorAll(".row").item(2)||s2.querySelector(".row");
+    var bp=document.createElement("button");
+    bp.id="pasteExcelBtn";bp.className="btn";bp.style.cssText="background:#0284c7";
+    bp.textContent="📋 لصق الدرجات من Excel مباشرة";
+    bp.onclick=function(){
+      var txt=prompt("انسخ عمود الدرجات من ملف Excel (Ctrl+C) والصقه هنا (Ctrl+V):\nسيتم توزيعه بالترتيب على طلاب الفصل الظاهرين أمامك:");
+      if(!txt)return;
+      var col=prompt("اختر العمود المراد ملؤه (اكتب الرقم):\n1 - تقييمات (20)\n2 - شهر 1 (15)\n3 - شهر 2 (15)\n4 - كراسة (10)\n5 - سلوك (10)\n6 - تحريري (30)","6");
+      var map={"1":{f:"w",m:20},"2":{f:"m1",m:15},"3":{f:"m2",m:15},"4":{f:"nb",m:10},"5":{f:"bh",m:10},"6":{f:"ex",m:30}};
+      var cfg=map[String(col||"").trim()];if(!cfg)return alert("اختيار غير صحيح!");
+      var vals=txt.split(/\r?\n/).map(function(x){return x.trim();}).filter(function(x){return x!=="";});
+      var c=document.getElementById("c2").value,sid=document.getElementById("sub2").value,tm=document.getElementById("termSel").value;
+      var ls=db.sts.filter(function(x){return x.cls===c;});
+      if(!db.mk[tm])db.mk[tm]={};
+      var cnt=0;
+      ls.forEach(function(st,idx){
+        if(idx<vals.length){
+          var k=st.seat+"_"+sid,v=vals[idx];
+          if(!db.mk[tm][k])db.mk[tm][k]={};
+          if(cfg.f==="ex" && v==="غ")db.mk[tm][k][cfg.f]="غ";
+          else{var n=Number(v);if(!isNaN(n))db.mk[tm][k][cfg.f]=Math.min(cfg.m,Math.max(0,n));}
+          cnt++;
+        }
+      });
+      sv();drawAll();alert("✅ تم لصق وتفريغ ("+cnt+") درجة بنجاح!");
+    };
+    r2.appendChild(bp);
+  }
+  window.printOneCert=function(seat){
+    var st=db.sts.find(function(x){return x.seat===seat;});if(!st)return;
+    var sm=getSum(st),tm=document.getElementById("termSel").value;
+    var ttl=tm==="t1"?"إخطار نتيجة الفصل الدراسي الأول 2026 / 2027":"إخطار نتيجة نهاية العام الدراسي 2026 / 2027";
+    var mSubs=SUBS.filter(function(s){return s.tot;}),oSubs=SUBS.filter(function(s){return!s.tot;});
+    var html="<div style='border:3px double #1e3a8a;border-radius:12px;padding:18px;background:#fff'>"
+      +"<div style='display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px;font-weight:bold;font-size:12px'>"
+      +"<div>إدارة غرب المنصورة التعليمية<br>مدرسة الشيخ جاد الحق الإعدادية بنين</div><div style='color:#1e3a8a;font-size:15px'>"+ttl+"</div><div>رقم الجلوس: <b>"+st.seat+"</b><br>اللجنة: <b>لجنة "+(st["com"]||1)+"</b></div></div>"
+      +"<div style='margin-bottom:10px;font-size:14px'>اسم الطالب: <b>"+st.name+"</b></div>"
+      +"<table><tr><th>المواد الأساسية</th>"+mSubs.map(function(s){return"<th>"+s.n+"</th>";}).join("")+"<th>المجموع</th><th>النسبة</th></tr>"
+      +"<tr><td>العظمى</td>"+mSubs.map(function(s){return"<td>"+(tm==="t1"?s.max:s.max*2)+"</td>";}).join("")+"<td><b>"+sm.mx+"</b></td><td>100%</td></tr>"
+      +"<tr><td>الدرجة</td>"+mSubs.map(function(s){var cell=sm.res[s.id];return"<td><b>"+(cell.abs?"غ":cell.f)+"</b></td>";}).join("")+"<td><b>"+sm.tot+"</b></td><td><b>"+sm.pct+"%</b></td></tr></table>"
+      +"<table style='margin-top:8px'><tr><th>مواد لا تضاف</th>"+oSubs.map(function(s){return"<th>"+s.n+"</th>";}).join("")+"</tr><tr><td>الدرجة</td>"+oSubs.map(function(s){var cell=sm.res[s.id];return"<td><b>"+(cell.abs?"غ":cell.f)+"</b></td>";}).join("")+"</tr></table>"
+      +"<div style='display:flex;justify-content:space-between;margin-top:14px;font-weight:bold;font-size:13px'><div>النتيجة: "+(sm.ok?"✅ ناجح ومنقول للصف الأعلى":"⚠️ له دور ثانٍ في: "+sm.fls.join("، "))+"</div><div>رئيس الكنترول: ............</div><div>مدير المدرسة: أ. ياسر عبد المحسن</div></div></div>";
+    var w=window.open("","","width=900,height=650");
+    w.document.write("<html dir='rtl'><head><title>شهادة الطالب</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}th,td{border:1px solid #000;padding:6px}th{background:#eee}</style></head><body>"+html+"</body></html>");
+    w.document.close();w.focus();setTimeout(function(){w.print();},300);
+  };
+  var prevQuick=window.runQuickSearch;
+  window.runQuickSearch=function(){
+    if(prevQuick)prevQuick();
+    var box=document.getElementById("qResBox");
+    if(box && box.style.display==="block"){
+      box.querySelectorAll("button[onclick*='safeDelSt']").forEach(function(delB){
+        var m=delB.getAttribute("onclick").match(/\d+/);
+        if(m && !delB.parentElement.querySelector(".prnOneBtn")){
+          var pb=document.createElement("button");
+          pb.className="btn prnOneBtn";pb.style.cssText="background:#1e3a8a;padding:3px 10px;font-size:11px";
+          pb.textContent="🖨️ طباعة شهادة الطالب";
+          pb.setAttribute("onclick","printOneCert("+m[0]+")");
+          delB.parentElement.insertBefore(pb,delB);
+        }
+      });
+    }
+  };
+})();
+
 </script></body></html>
