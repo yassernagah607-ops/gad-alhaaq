@@ -1898,4 +1898,38 @@ window.applyGpRange=function(startIdx,cnt){
   };
 })();
 
+
+  ;(function(){
+  var hd=document.querySelector(".head"),app=document.querySelector(".app"),sel=document.getElementById("termSel");
+  if(!hd||!app||!sel||document.getElementById("termTabsBar"))return;
+  sel.style.display="none";
+  var bar=document.createElement("div");
+  bar.id="termTabsBar";
+  bar.className="np";
+  bar.style.cssText="display:flex;gap:8px;padding:10px 15px;background:#f1f5f9;border-bottom:3px solid #1e3a8a";
+  var b1=document.createElement("button");
+  var b2=document.createElement("button");
+  function setTermTab(tm){
+    sel.value=tm;
+    if(tm==="t1"){
+      b1.style.cssText="flex:1;padding:12px;border:0;border-radius:10px;font-weight:900;font-size:14px;cursor:pointer;background:#1e3a8a;color:#fff;box-shadow:0 3px 10px #1e3a8a44";
+      b2.style.cssText="flex:1;padding:12px;border:2px solid #cbd5e1;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer;background:#fff;color:#334155";
+      bar.style.borderBottomColor="#1e3a8a";
+    }else{
+      b2.style.cssText="flex:1;padding:12px;border:0;border-radius:10px;font-weight:900;font-size:14px;cursor:pointer;background:#15803d;color:#fff;box-shadow:0 3px 10px #15803d44";
+      b1.style.cssText="flex:1;padding:12px;border:2px solid #cbd5e1;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer;background:#fff;color:#334155";
+      bar.style.borderBottomColor="#15803d";
+    }
+    if(window.drawAll)drawAll();
+  }
+  b1.textContent="📘 كنترول الفصل الدراسي الأول (280 درجة)";
+  b2.textContent="📗 كنترول الفصل الدراسي الثاني ونهاية العام (560 درجة)";
+  b1.onclick=function(){setTermTab("t1");};
+  b2.onclick=function(){setTermTab("t2");};
+  bar.appendChild(b1);
+  bar.appendChild(b2);
+  app.insertBefore(bar,hd.nextSibling);
+  setTermTab(sel.value||"t1");
+})();
+
 </script></body></html>
