@@ -2750,5 +2750,27 @@ window.applyGpRange=function(startIdx,cnt){
     };
   }
 })();
+;(function(){
+  var sb=document.getElementById("seatCardsBtn");
+  if(sb){
+    sb.onclick=function(){
+      var c=document.getElementById("c1").value,ls=db.sts.filter(function(x){return x.cls===c;});
+      if(!ls.length)return alert("استورد الطلاب أولاً!");
+      var w=window.open("","","width=850,height=750");
+      var cards=ls.map(function(st){
+        var txt=encodeURIComponent("مدرسة الشيخ جاد الحق | الطالب: "+st.name+" | جلوس: "+st.seat+" | لجنة: "+(st["com"]||1));
+        var qrUrl="https://qrserver.com"+txt;
+        return "<div style='border:2px solid #0f172a;border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;page-break-inside:avoid'>"
+          +"<div style='text-align:right'><div style='font-size:11px;font-weight:bold;color:#1e3a8a'>مدرسة الشيخ جاد الحق الإعدادية بنين</div>"
+          +"<div style='font-size:13px;font-weight:bold;margin:4px 0'>"+st.name+"</div>"
+          +"<div style='font-size:12px;font-weight:bold'>جلوس: <b style='color:#1e3a8a;font-size:15px'>"+st.seat+"</b> | لجنة: "+(st["com"]||1)+"</div></div>"
+          +"<div style='text-align:center'><img src='"+qrUrl+"' width='76' height='76' style='border:1px solid #cbd5e1;padding:2px;background:#fff'><div style='font-size:9px;margin-top:2px'>امسح بالكاميرا</div></div></div>";
+      }).join("");
+      w.document.write("<html dir='rtl'><head><title>بطاقات الجلوس QR</title><style>body{font-family:Tahoma;padding:15px}.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}</style></head><body><div class='g'>"+cards+"</div>"
+        +"<script>window.onload=function(){setTimeout(function(){window.print();},600);};<\/script></body></html>");
+      w.document.close();w.focus();
+    };
+  }
+})();
 
 </script></body></html>
