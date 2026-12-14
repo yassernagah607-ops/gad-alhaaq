@@ -1931,5 +1931,69 @@ window.applyGpRange=function(startIdx,cnt){
   app.insertBefore(bar,hd.nextSibling);
   setTermTab(sel.value||"t1");
 })();
+;(function(){
+  var bar=document.getElementById("termTabsBar"),sel=document.getElementById("termSel");
+  if(bar && !document.getElementById("t3MainBtn")){
+    var b1=bar.children.item(0),b2=bar.children.item(1);
+    var b3=document.createElement("button");b3.id="t3MainBtn";
+    b3.textContent="📙 كنترول الدور الثاني (الملاحق)";
+    function styleTabs(mode){
+      b1.style.cssText="flex:1;padding:12px;border-radius:10px;cursor:pointer;font-size:14px;"+(mode==="t1"?"border:0;font-weight:900;background:#1e3a8a;color:#fff":"border:2px solid #cbd5e1;font-weight:bold;background:#fff;color:#334155");
+      b2.style.cssText="flex:1;padding:12px;border-radius:10px;cursor:pointer;font-size:14px;"+(mode==="t2"?"border:0;font-weight:900;background:#15803d;color:#fff":"border:2px solid #cbd5e1;font-weight:bold;background:#fff;color:#334155");
+      b3.style.cssText="flex:1;padding:12px;border-radius:10px;cursor:pointer;font-size:14px;"+(mode==="t3"?"border:0;font-weight:900;background:#c2410c;color:#fff":"border:2px solid #cbd5e1;font-weight:bold;background:#fff;color:#334155");
+      bar.style.borderBottomColor=(mode==="t1"?"#1e3a8a":(mode==="t2"?"#15803d":"#c2410c"));
+    }
+    b1.onclick=function(){sel.value="t1";styleTabs("t1");if(window.drawAll)drawAll();};
+    b2.onclick=function(){sel.value="t2";styleTabs("t2");if(window.drawAll)drawAll();};
+    b3.onclick=function(){
+      sel.value="t2";styleTabs("t3");
+      var tBtns=document.querySelectorAll(".tab"),btn11=Array.prototype.find.call(tBtns,function(x){return x.textContent.indexOf("11.")!==-1;});
+      if(btn11)tab(11,btn11);
+      if(window.drwSecTerm)drwSecTerm();
+    };
+    bar.appendChild(b3);
+    styleTabs(sel.value||"t1");
+  }
+  window.drwSecTerm=function(){
+    var g=document.getElementById("g11").value;
+    var fls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).map(getSum).filter(function(x){return!x.ok;});
+    if(!db.secTerm)db.secTerm={};if(!db.secMk)db.secMk={};
+    var h="<tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>اللجنة</th><th>مواد الملحق (الدور الثاني)</th><th>درجات الملحق</th><th>نتيجة الدور الثاني</th></tr>";
+    fls.forEach(function(x,i){
+      var stVal=db.secTerm[x.st.seat]||"ناجح دور ثانٍ",mkVal=db.secMk[x.st.seat]||"";
+      h+="<tr><td>"+(i+1)+"</td><td><b>"+x.st.seat+"</b></td><td style='text-align:right;padding-right:8px'><b>"+x.st.name+"</b></td><td>لجنة "+(x.st["com"]||1)+"</td>"
+        +"<td class='fail'>"+x.fls.join(" ، ")+"</td>"
+        +"<td><input type='text' placeholder='مثال: عربي 45' style='width:130px;background:#fff7ed' value='"+mkVal+"' onchange='db.secMk["+x.st.seat+"]=this.value;sv()'></td>"
+        +"<td><select onchange='db.secTerm["+x.st.seat+"]=this.value;sv()' style='font-weight:bold'>"
+        +"<option value='ناجح دور ثانٍ' "+(stVal==="ناجح دور ثانٍ"?"selected":"")+">✅ ناجح دور ثانٍ ومنقول</option>"
+        +"<option value='باقٍ للإعادة' "+(stVal==="باقٍ للإعادة"?"selected":"")+">❌ باقٍ للإعادة</option></select></td></tr>";
+    });
+    document.getElementById("tSecTerm").innerHTML=fls.length?h:"<tr><td style='padding:15px'>🎉 لا يوجد طلاب دور ثانٍ (ملاحق) في هذا الصف!</td></tr>";
+  };
+})();
+
+  ;(function(){
+  var s6=document.getElementById("s6");
+  if(s6 && !document.getElementById("termBackBox")){
+    var box=document.createElement("div");box.id="termBackBox";box.className="row";
+    box.style.cssText="background:#f8fafc;padding:10px;border-radius:10px;border:1px solid #cbd5e1;margin-top:8px";
+    box.innerHTML="<b>💾 نسخ احتياطي مستقل لكل ترم:</b>"
+      +"<button class='btn' style='background:#1e3a8a' onclick='dlPartBack(\"t1\")'>⬇ نسخة الترم الأول فقط</button>"
+      +"<button class='btn' style='background:#15803d' onclick='dlPartBack(\"t2\")'>⬇ نسخة الترم الثاني فقط</button>"
+      +"<button class='btn' style='background:#c2410c' onclick='dlPartBack(\"t3\")'>⬇ نسخة الدور الثاني (الملاحق)</button>";
+    s6.insertBefore(box,s6.children.item(1));
+  }
+  window.dlPartBack=function(part){
+    var pack={sts:db.sts,part:part,dt:new Date().toLocaleDateString("ar-EG")};
+    var names={t1:"الترم_الاول",t2:"الترم_الثاني",t3:"الدور_الثاني_الملاحق"};
+    if(part==="t1"){pack.t1=db.mk.t1||{};pack.wk1=(db.wk&&db.wk.t1)||{};pack.prac1=(db.prac&&db.prac.t1)||{};}
+    else if(part==="t2"){pack.t2=db.mk.t2||{};pack.wk2=(db.wk&&db.wk.t2)||{};pack.prac2=(db.prac&&db.prac.t2)||{};pack.raafa=db.raafa||{};}
+    else{pack.secTerm=db.secTerm||{};pack.secMk=db.secMk||{};}
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob(new Array(JSON.stringify(pack)),{type:"application/json"}));
+    a.download="كنترول_جاد_الحق_"+names[part]+".json";
+    a.click();
+  };
+})();
 
 </script></body></html>
