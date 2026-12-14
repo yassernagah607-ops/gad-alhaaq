@@ -2136,4 +2136,39 @@ window.applyGpRange=function(startIdx,cnt){
   };
 })();
 
+
+  ;(function(){
+  var s3=document.getElementById("s3");
+  if(s3 && !document.getElementById("sortBar3")){
+    var r3=s3.querySelector(".row");
+    var sp=document.createElement("span");sp.id="sortBar3";sp.style.cssText="display:inline-flex;gap:4px";
+    sp.innerHTML="<button class='btn' style='background:#1e3a8a;padding:6px 10px' onclick='sortSheetBy(\"seat\")'>🔢 ترتيب: الجلوس</button>"
+      +"<button class='btn' style='background:#15803d;padding:6px 10px' onclick='sortSheetBy(\"tot\")'>🏆 ترتيب: المجموع (الأوائل)</button>"
+      +"<button class='btn' style='background:#7c3aed;padding:6px 10px' onclick='sortSheetBy(\"com\")'>🏫 ترتيب: اللجنة</button>";
+    r3.insertBefore(sp,r3.children.item(1));
+  }
+  window.sortSheetBy=function(md){
+    if(md==="tot")db.sts.sort(function(a,b){return getSum(b).tot-getSum(a).tot;});
+    else if(md==="com")db.sts.sort(function(a,b){return(a["com"]||1)-(b["com"]||1)||a.seat-b.seat;});
+    else db.sts.sort(function(a,b){return a.seat-b.seat;});
+    if(window.drawSh)drawSh();
+  };
+  var s1=document.getElementById("s1");
+  if(s1 && !document.getElementById("mKeyBtn1")){
+    var r1=s1.querySelectorAll(".row").item(1)||s1.querySelector(".row");
+    var bm=document.createElement("button");bm.id="mKeyBtn1";bm.className="btn";bm.style.cssText="background:#312e81";
+    bm.textContent="🔐 كشف البيانات السري (جلوس+سري+لجنة+فصل)";
+    bm.onclick=function(){
+      if(!db.sts.length)return alert("استورد الطلاب أولاً!");
+      var rows=db.sts.slice().sort(function(a,b){return a.seat-b.seat;}).map(function(st,i){
+        return"<tr><td>"+(i+1)+"</td><td><b>"+st.seat+"</b></td><td><b style='color:#7c3aed'>"+(st.sec||"—")+"</b></td><td>لجنة "+(st["com"]||1)+"</td><td>"+st.cls+"</td><td style='text-align:right'>"+st.name+"</td></tr>";
+      }).join("");
+      var w=window.open("","","width=900,height=750");
+      w.document.write("<html dir='rtl'><head><title>كشف البيانات الشامل السري</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;font-size:11px;text-align:center}th,td{border:1px solid #000;padding:4px}th{background:#eee}</style></head><body><h3 style='text-align:center'>سري للغاية — كشف البيانات الشامل للطلاب (جلوس + سري + لجنة + فصل)<br>مدرسة الشيخ جاد الحق الإعدادية بنين</h3><table><tr><th>م</th><th>رقم الجلوس</th><th>الرقم السري</th><th>رقم اللجنة</th><th>الفصل</th><th>اسم الطالب</th></tr>"+rows+"</table><br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>مسئول السري: ................</span><span>رئيس الكنترول: ................</span><span>مدير المدرسة: أ. ياسر عبد المحسن</span></div></body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+    r1.appendChild(bm);
+  }
+})();
+
 </script></body></html>
