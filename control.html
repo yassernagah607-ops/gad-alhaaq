@@ -2306,5 +2306,55 @@ window.applyGpRange=function(startIdx,cnt){
     };
   }
 })();
+;(function(){
+  var s6=document.getElementById("s6");
+  if(s6 && !document.getElementById("setupSheetBtn")){
+    var r6=s6.querySelector(".row");
+    var bs=document.createElement("button");
+    bs.id="setupSheetBtn";bs.className="btn";bs.style.cssText="background:#0f766e";
+    bs.textContent="⚙️ إعدادات الشيت والرأفة (Sheet Setup)";
+    bs.onclick=function(){
+      if(!db.cfg)db.cfg={rafPct:5,exMin:9,relMin:14};
+      var rp=prompt("أدخل نسبة الرأفة القانونية من المجموع الكلي (%):",db.cfg.rafPct||5);
+      if(rp===null)return;
+      var em=prompt("أدخل الحد الأدنى للنجاح في ورقة التحريري من 30 (الافتراضي 9 درجات = 30%):",db.cfg.exMin||9);
+      if(em===null)return;
+      var rm=prompt("أدخل درجة النجاح في التربية الدينية من 20 (الافتراضي 14 درجة = 70%):",db.cfg.relMin||14);
+      if(rm===null)return;
+      db.cfg={rafPct:Number(rp)||5,exMin:Number(em)||9,relMin:Number(rm)||14};
+      var relSub=SUBS.find(function(x){return x.id==="re";});
+      if(relSub)relSub.min=db.cfg.relMin;
+      sv();drawAll();
+      alert("✅ تم اعتماد الإعدادات الجديدة:\n- نسبة الرأفة: "+db.cfg.rafPct+"%\n- شرط التحريري: "+db.cfg.exMin+" من 30\n- نجاح الدين: "+db.cfg.relMin+" من 20");
+    };
+    r6.appendChild(bs);
+  }
+})();
+
+  ;(function(){
+  var brAll=document.getElementById("revAllSecBtn");
+  if(brAll){
+    brAll.onclick=function(){
+      var g=document.getElementById("g9").value,tm=document.getElementById("termSel").value;
+      var ls=db.sts.filter(function(x){return x.cls.indexOf(g+"/")===0;}).slice().sort(function(a,b){return a.sec-b.sec;});
+      var ids=["ar","en","ma","sc","ss","re","art","it"];
+      var mSubs=ids.map(function(id){return SUBS.find(function(x){return x.id===id;});}).filter(Boolean);
+      var rows=ls.map(function(st,i){
+        var cells=mSubs.map(function(s){
+          var raw=(db.mk[tm]&&db.mk[tm][st.seat+"_"+s.id])||{};
+          var v=(raw.ex!==undefined&&raw.ex!=="")?raw.ex:"—";
+          return"<td><b>"+v+"</b></td>";
+        }).join("");
+        return"<tr><td>"+(i+1)+"</td><td style='background:#fefce8'><b>"+st.sec+"</b></td>"+cells+"</tr>";
+      }).join("");
+      var w=window.open("","","width=950,height=750");
+      w.document.write("<html dir='rtl'><head><title>مراجعة السري الشاملة</title><style>body{font-family:Tahoma;padding:15px}table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}th,td{border:1px solid #000;padding:5px}th{background:#eee}</style></head><body>"
+        +"<h3 style='text-align:center'>كشف المراجعة المزدوجة الشامل بالرقم السري فقط (المواد الثمانية)<br>مدرسة الشيخ جاد الحق الإعدادية بنين — الصف "+(g==="1"?"الأول":"الثاني")+" الإعدادي</h3>"
+        +"<table><tr><th>م</th><th>الرقم السري</th>"+mSubs.map(function(s){return"<th>"+s.n+"</th>";}).join("")+"</tr>"+rows+"</table>"
+        +"<br><div style='display:flex;justify-content:space-between;font-weight:bold'><span>المراجع الأول: ............</span><span>المراجع الثاني: ............</span><span>رئيس الكنترول: ............</span></div></body></html>");
+      w.document.close();w.focus();setTimeout(function(){w.print();},300);
+    };
+  }
+})();
 
 </script></body></html>
