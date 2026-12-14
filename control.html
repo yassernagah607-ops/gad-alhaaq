@@ -2044,5 +2044,96 @@ window.applyGpRange=function(startIdx,cnt){
   };
   colorAllTheme(sel.value||"t1");
 })();
- 
+
+
+ ;(function(){
+  var tabs=document.querySelector(".tabs"),app=document.querySelector(".app");
+  if(tabs && app && !document.getElementById("s12")){
+    var b12=document.createElement("button");b12.className="tab";
+    b12.style.cssText="background:#312e81;color:#fff";
+    b12.textContent="🗂️ 12. تنظيم العمل";
+    b12.onclick=function(){tab(12,b12);drwOrg();};
+    tabs.appendChild(b12);
+    var s12=document.createElement("div");s12.id="s12";s12.className="scr";
+    s12.innerHTML="<div class='row' style='background:#eef2ff;padding:10px;border-radius:10px;border:2px solid #312e81'>"
+      +"<b style='color:#1e1b4b'>🗂️ منظومة تنظيم العمل الإداري للكنترول:</b>"
+      +"<button class='btn' style='background:#16a34a' onclick='svOrg()'>💾 حفظ التشكيل والجدول</button>"
+      +"<button class='btn' style='background:#0f172a' onclick='prnOrg()'>🖨️ طباعة قرار التشكيل والجدول</button>"
+      +"<button class='btn' style='background:#7c3aed' onclick='prnMasterKey()'>🔐 طباعة الكشف الشامل السري (جلوس+سري+لجنة)</button></div>"
+      +"<div id='orgBody'></div>";
+    app.insertBefore(s12,app.lastElementChild);
+  }
+  window.drwOrg=function(){
+    if(!db.org)db.org={head:"",m1:"",m2:"",sec:"",sched:{}};
+    var h="<h4>1️⃣ قرار تشكيل لجنة النظام والمراقبة (الكنترول):</h4><table><tr><th>الصفة بالكنترول</th><th>اسم العضو</th><th>المهام المسندة</th></tr>"
+      +"<tr><td><b>رئيس لجنة الكنترول</b></td><td><input id='og_h' value='"+(db.org.head||"")+"' style='width:220px'></td><td>الإشراف العام، فك السري، ومراجعة الرأفة</td></tr>"
+      +"<tr><td><b>مسئول الحاسب الآلي</b></td><td><input id='og_m1' value='"+(db.org.m1||"")+"' style='width:220px'></td><td>إدخال الدرجات، النسخ الاحتياطي، وطباعة الشهادات</td></tr>"
+      +"<tr><td><b>عضو الرصد والمراجعة</b></td><td><input id='og_m2' value='"+(db.org.m2||"")+"' style='width:220px'></td><td>مراجعة كشوف أعمال السنة والرجعة المزدوجة</td></tr>"
+      +"<tr><td><b>مسئول الأرقام السرية</b></td><td><input id='og_s' value='"+(db.org.sec||"")+"' style='width:220px'></td><td>ختم أوراق الإجابة بالكوتشينة وحفظ المظاريف</td></tr></table>"
+      +"<h4>2️⃣ جدول سير الامتحانات ومواعيد المواد:</h4><table><tr><th>المادة</th><th>اليوم والتاريخ</th><th>وقت الامتحان</th></tr>"
+      +SUBS.filter(function(s){return s.tot||s.id==="re";}).map(function(s){
+        var sc=db.org.sched[s.id]||{dt:"",tm:"9:00 - 11:00"};
+        return"<tr><td><b>"+s.n+"</b></td><td><input id='sc_d_"+s.id+"' value='"+sc.dt+"' placeholder='مثال: السبت 16/1/2027' style='width:180px'></td><td><input id='sc_t_"+s.id+"' value='"+sc.tm+"' style='width:140px'></td></tr>";
+      }).join("")+"</table>";
+    document.getElementById("orgBody").innerHTML=h;
+  };
+  window.svOrg=function(){
+    db.org={head:document.getElementById("og_h").value,m1:document.getElementById("og_m1").value,m2:document.getElementById("og_m2").value,sec:document.getElementById("og_s").value,sched:{}};
+    SUBS.filter(function(s){return s.tot||s.id==="re";}).forEach(function(s){
+      db.org.sched[s.id]={dt:document.getElementById("sc_d_"+s.id).value,tm:document.getElementById("sc_t_"+s.id).value};
+    });
+    sv();alert("✅ تم حفظ تشكيل الكنترول وجدول الامتحانات بنجاح!");
+  };
+  window.prnOrg=function(){
+    svOrg();
+    var w=window.open("","","width=900,height=750");
+    var scRows=SUBS.filter(function(s){return s.tot||s.id==="re";}).map(function(s){var sc=db.org.sched[s.id]||{};return"<tr><td><b>"+s.n+"</b></td><td>"+(sc.dt||"—")+"</td><td>"+(sc.tm||"—")+"</td></tr>";}).join("");
+    w.document.write("<html dir='rtl'><head><title>قرار تشكيل الكنترول</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;text-align:center;margin-bottom:15px}th,td{border:1px solid #000;padding:6px}th{background:#eee}</style></head><body><h3 style='text-align:center'>قرار تشكيل لجنة النظام والمراقبة وجدول الامتحانات<br>مدرسة الشيخ جاد الحق الإعدادية بنين</h3><table><tr><th>الصفة</th><th>الاسم</th><th>التوقيع بالعلم</th></tr><tr><td>رئيس الكنترول</td><td>"+db.org.head+"</td><td>................</td></tr><tr><td>مسئول الحاسب الآلي</td><td>"+db.org.m1+"</td><td>................</td></tr><tr><td>عضو الرصد والمراجعة</td><td>"+db.org.m2+"</td><td>................</td></tr><tr><td>مسئول السري</td><td>"+db.org.sec+"</td><td>................</td></tr></table><h4>جدول مواعيد الامتحانات:</h4><table><tr><th>المادة</th><th>اليوم والتاريخ</th><th>الزمن</th></tr>"+scRows+"</table><div style='text-align:left;font-weight:bold'>يُعتمد،، مدير المدرسة: أ. ياسر عبد المحسن</div></body></html>");
+    w.document.close();w.focus();setTimeout(function(){w.print();},300);
+  };
+  window.prnMasterKey=function(){
+    var w=window.open("","","width=900,height=750");
+    var rows=db.sts.slice().sort(function(a,b){return a.seat-b.seat;}).map(function(st,i){return"<tr><td>"+(i+1)+"</td><td><b>"+st.seat+"</b></td><td><b style='color:#7c3aed'>"+(st.sec||"—")+"</b></td><td>لجنة "+(st["com"]||1)+"</td><td>"+st.cls+"</td><td style='text-align:right'>"+st.name+"</td></tr>";}).join("");
+    w.document.write("<html dir='rtl'><head><title>الكشف الشامل السري</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse;font-size:11px;text-align:center}th,td{border:1px solid #000;padding:4px}th{background:#eee}</style></head><body><h3 style='text-align:center'>سري للغاية — الكشف الشامل لبيانات الطلاب (جلوس + سري + لجنة + فصل)<br>مدرسة الشيخ جاد الحق الإعدادية بنين</h3><table><tr><th>م</th><th>الجلوس</th><th>السري</th><th>اللجنة</th><th>الفصل</th><th>اسم الطالب</th></tr>"+rows+"</table></body></html>");
+    w.document.close();w.focus();setTimeout(function(){w.print();},300);
+  };
+})();
+
+
+  ;(function(){
+  var s3=document.getElementById("s3");
+  if(s3 && !document.getElementById("sortShSel")){
+    var r3=s3.querySelector(".row");
+    var sel=document.createElement("select");sel.id="sortShSel";
+    sel.style.cssText="background:#fefce8;font-weight:bold;border:2px solid #1e3a8a";
+    sel.innerHTML="<option value='seat'>ترتيب: برقم الجلوس</option><option value='tot'>ترتيب: من الأول للأخير (المجموع)</option><option value='com'>ترتيب: برقم اللجنة</option>";
+    sel.onchange=function(){drawSh();};
+    r3.insertBefore(sel,r3.children.item(1));
+    var bp=document.createElement("button");bp.id="progBtn";bp.className="btn";bp.style.cssText="background:#0284c7";
+    bp.textContent="📊 نسبة إنجاز الرصد لكل مادة";
+    bp.onclick=function(){
+      var tm=document.getElementById("termSel").value,totSt=db.sts.length;
+      if(!totSt)return alert("استورد الطلاب أولاً!");
+      var box=document.getElementById("progBox");
+      if(!box){box=document.createElement("div");box.id="progBox";box.style.cssText="background:#f0f9ff;border:2px solid #0284c7;border-radius:10px;padding:12px;margin:8px 0";s3.insertBefore(box,s3.children.item(1));}
+      var rows=SUBS.map(function(s){
+        var done=db.sts.filter(function(st){var raw=(db.mk[tm]&&db.mk[tm][st.seat+"_"+s.id])||{};return raw.ex!==undefined && raw.ex!=="";}).length;
+        var pct=Math.round((done/totSt)*100);
+        return"<tr><td><b>"+s.n+"</b></td><td>"+done+" / "+totSt+"</td><td class='"+(pct===100?"pass":"fail")+"'><b>"+pct+"%</b></td></tr>";
+      }).join("");
+      box.innerHTML="<div class='row' style='justify-content:space-between;margin-bottom:6px'><b>📊 لوحة متابعة إنجاز رصد المواد:</b><button class='btn' style='background:#dc2626;padding:3px 8px' onclick='document.getElementById(\"progBox\").style.display=\"none\"'>✖</button></div><table><tr><th>المادة</th><th>المرصود / الإجمالي</th><th>نسبة الإنجاز</th></tr>"+rows+"</table>";
+      box.style.display="block";
+    };
+    r3.appendChild(bp);
+  }
+  var oldDrawSh=window.drawSh;
+  window.drawSh=function(){
+    var mode=(document.getElementById("sortShSel")||{}).value||"seat";
+    if(mode==="tot")db.sts.sort(function(a,b){return getSum(b).tot-getSum(a).tot;});
+    else if(mode==="com")db.sts.sort(function(a,b){return(a["com"]||1)-(b["com"]||1)||a.seat-b.seat;});
+    else db.sts.sort(function(a,b){return a.seat-b.seat;});
+    if(oldDrawSh)oldDrawSh();
+  };
+})();
+
 </script></body></html>
