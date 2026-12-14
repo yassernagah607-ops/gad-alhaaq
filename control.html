@@ -1877,4 +1877,25 @@ window.applyGpRange=function(startIdx,cnt){
   }
 })();
 
+
+  ;(function(){
+  function addSignFoot(){
+    var s3=document.getElementById("s3");
+    if(s3 && !document.getElementById("sheetSignFooter")){
+      var ft=document.createElement("div");
+      ft.id="sheetSignFooter";
+      ft.style.cssText="margin-top:16px;border:2px solid #0f172a;border-radius:8px;padding:10px;background:#f8fafc;page-break-inside:avoid";
+      ft.innerHTML="<table><tr><th>المراجع الأول (قراءة)</th><th>المراجع الثاني (شاشة)</th><th>مراجع الرأفة</th><th>رئيس لجنة الكنترول</th><th>يُعتمد مدير المدرسة</th></tr>"
+        +"<tr><td style='height:36px'>................</td><td>................</td><td>................</td><td>................</td><td><b>أ. ياسر عبد المحسن</b></td></tr></table>";
+      s3.appendChild(ft);
+    }
+  }
+  addSignFoot();
+  var oldDrawSh=window.drawSh;
+  window.drawSh=function(){
+    if(oldDrawSh)oldDrawSh();
+    addSignFoot();
+  };
+})();
+
 </script></body></html>
