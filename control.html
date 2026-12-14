@@ -1996,4 +1996,26 @@ window.applyGpRange=function(startIdx,cnt){
   };
 })();
 
+
+  ;(function(){
+  var bar=document.getElementById("termTabsBar"),sel=document.getElementById("termSel");
+  if(!bar)return;
+  var b1=bar.children.item(0),b2=bar.children.item(1),b3=bar.children.item(2);
+  function paintThreeTabs(mode){
+    if(b1)b1.style.cssText="flex:1;padding:12px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:900;background:#1e3a8a;color:#fff;border:"+(mode==="t1"?"3px solid #facc15;box-shadow:0 4px 12px #1e3a8a66":"2px solid transparent;opacity:0.85");
+    if(b2)b2.style.cssText="flex:1;padding:12px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:900;background:#15803d;color:#fff;border:"+(mode==="t2"?"3px solid #facc15;box-shadow:0 4px 12px #15803d66":"2px solid transparent;opacity:0.85");
+    if(b3)b3.style.cssText="flex:1;padding:12px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:900;background:#c2410c;color:#fff;border:"+(mode==="t3"?"3px solid #facc15;box-shadow:0 4px 12px #c2410c66":"2px solid transparent;opacity:0.85");
+    bar.style.borderBottomColor=(mode==="t1"?"#1e3a8a":(mode==="t2"?"#15803d":"#c2410c"));
+  }
+  if(b1)b1.onclick=function(){sel.value="t1";paintThreeTabs("t1");if(window.drawAll)drawAll();};
+  if(b2)b2.onclick=function(){sel.value="t2";paintThreeTabs("t2");if(window.drawAll)drawAll();};
+  if(b3)b3.onclick=function(){
+    sel.value="t2";paintThreeTabs("t3");
+    var tBtns=document.querySelectorAll(".tab"),btn11=Array.prototype.find.call(tBtns,function(x){return x.textContent.indexOf("11.")!==-1;});
+    if(btn11)tab(11,btn11);
+    if(window.drwSecTerm)drwSecTerm();
+  };
+  paintThreeTabs(sel.value||"t1");
+})();
+
 </script></body></html>
